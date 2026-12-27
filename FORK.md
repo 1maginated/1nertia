@@ -21,6 +21,8 @@ The fork now has its own name, so it can't be mistaken for MFlow, and both can b
 
 **A new look.** White on black, with red for what moves: the curve and the Apply button glow, the buttons next in
 line are a darker red without a glow. MFlow's eight themes are still there and keep their own colors.
+The icon is new too, an easing curve that lands on a 1. It stands in until 1MAGINATED's own is ready, and
+`packaging/make_icon.py` swaps it.
 
 New:
 

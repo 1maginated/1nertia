@@ -1,3 +1,5 @@
+<img src="packaging/icon/icon.png" width="96" alt="">
+
 # 1nertia
 
 ![The 1nertia window with an easing curve](docs/1nertia.png)

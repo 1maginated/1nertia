@@ -104,6 +104,13 @@ class ImportFromMFlow(unittest.TestCase):
         platform_config._import_mflow_data(self.old, self.new)
         self.assertEqual(self._settings(), {"bake_fps": 24})
 
+    def test_the_icon_has_every_size_windows_asks_for(self):
+        with open(os.path.join(ROOT, "app.ico"), "rb") as f:
+            data = f.read()
+        count = int.from_bytes(data[4:6], "little")
+        sizes = {data[6 + 16 * i] or 256 for i in range(count)}
+        self.assertLessEqual({16, 24, 32, 48, 256}, sizes)
+
 
 if __name__ == "__main__":
     unittest.main()
