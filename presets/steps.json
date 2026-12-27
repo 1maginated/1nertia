@@ -1,0 +1,82 @@
+[
+ {
+  "name": "steps(4,end)",
+  "library": "steps",
+  "h1": [
+   0.42,
+   0
+  ],
+  "h2": [
+   0.58,
+   1
+  ],
+  "params": {
+   "n_steps": 4,
+   "from_start": false
+  }
+ },
+ {
+  "name": "steps(4,start)",
+  "library": "steps",
+  "h1": [
+   0.42,
+   0
+  ],
+  "h2": [
+   0.58,
+   1
+  ],
+  "params": {
+   "n_steps": 4,
+   "from_start": true
+  }
+ },
+ {
+  "name": "steps(6,end)",
+  "library": "steps",
+  "h1": [
+   0.42,
+   0
+  ],
+  "h2": [
+   0.58,
+   1
+  ],
+  "params": {
+   "n_steps": 6,
+   "from_start": false
+  }
+ },
+ {
+  "name": "steps(8,end)",
+  "library": "steps",
+  "h1": [
+   0.42,
+   0
+  ],
+  "h2": [
+   0.58,
+   1
+  ],
+  "params": {
+   "n_steps": 8,
+   "from_start": false
+  }
+ },
+ {
+  "name": "steps(12,end)",
+  "library": "steps",
+  "h1": [
+   0.42,
+   0
+  ],
+  "h2": [
+   0.58,
+   1
+  ],
+  "params": {
+   "n_steps": 12,
+   "from_start": false
+  }
+ }
+]

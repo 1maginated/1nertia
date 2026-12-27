@@ -1,5 +1,7 @@
 # 1nertia
 
+![The 1nertia window with an easing curve](docs/1nertia.png)
+
 *Say "inertia".* A curve editor for DaVinci Resolve Fusion, by 1MAGINATED.
 
 Draw an ease, a spring or a bounce, and put it on your Fusion keyframes with one click.
@@ -13,9 +15,10 @@ affiliated with either of them. [FORK.md](FORK.md) lists what is different.
 - **Nine curve modes:** bezier, spring, elastic, bounce, catenary, pulse, noise, resonance and overkeyframe,
   which adds keyframes between the ones you have
 - **Presets:** save your own curves, sort them, and move them between computers
+- **Timing strip:** see where the layer stands on every frame before you apply
 - **Scan All:** finds every animated input in your comp, so you can ease many at once
 - **Auto apply:** writes the curve to Resolve while you drag
-- **Themes:** eight to pick from, or make your own
+- **Themes:** the 1nertia look, eight more to pick from, or make your own
 - **Keeps up with Resolve:** the window stays responsive while Resolve is busy, and it reconnects after
   you restart Resolve
 

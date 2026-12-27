@@ -335,7 +335,7 @@ class MFlowWindow(QMainWindow):
         self._view.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
         self.setCentralWidget(self._view)
         # Eliminates white flash before CSS loads — must be set before loadUrl()
-        self._view.page().setBackgroundColor(QColor("#121217"))
+        self._view.page().setBackgroundColor(QColor("#0a0a0b"))
 
         # Disable the built-in Ctrl+R → Reload shortcut at the Qt level so the
         # JS keydown listener receives the event instead of the browser eating it.
