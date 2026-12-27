@@ -2,10 +2,10 @@
 Preset storage.
 
 Layout (current, v2):
-    %APPDATA%\\MFlow\\profiles.json          <- lightweight index only:
+    %APPDATA%\\1nertia\\profiles.json          <- lightweight index only:
                                                  {"version": 2, "active": <name>,
                                                   "profiles": [<name>, ...]}
-    %APPDATA%\\MFlow\\profiles\\<profile>\\<mode>.json
+    %APPDATA%\\1nertia\\profiles\\<profile>\\<mode>.json
                                               <- list of presets for that one
                                                  profile+mode pair, e.g.
                                                  profiles\\Default\\easing.json

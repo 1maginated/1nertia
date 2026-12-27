@@ -1,9 +1,25 @@
-# What this fork changes
+# How 1nertia differs from MFlow
 
-Based on MaaruAx/MFlow `167f6a7`. Copyright of the original stays with its author; everything is AGPL-3.0.
+Based on MaaruAx/MFlow `167f6a7`, and changed by 1MAGINATED since November 2026.
+MFlow is Copyright (C) 2026 MaaruAx. Everything here is AGPL-3.0.
 Changes were written with the help of an AI assistant (Claude).
 
-## 2.7.0-fork.2 (2026-12-25)
+## 1nertia 1.0.0 (2026-12-27)
+
+The fork now has its own name, so it can't be mistaken for MFlow, and both can be installed side by side.
+
+- Own files and folders: `1nertia.lua`, `1nertia_path.txt`, `%APPDATA%\1nertia`, `~/.1nertia`. MFlow's presets,
+  themes and settings are copied on the first start.
+- Name, version and links live in `branding.json`.
+- The Windows installer names 1MAGINATED as publisher and downloads from this project's releases. It used to
+  name MMarket and download from MaaruAx's storage.
+- Help links go to this project. MaaruAx's release signing key is gone, since it can't vouch for these builds.
+- Licence texts for the font, PySide6 and Qt are included and shipped with every build.
+- Settings has an About section with the credits, the licence and the source code.
+- Free Resolve 21.1 and later can't run Python scripts, so the free launcher is off by default and labelled for
+  21.0 or older.
+
+## MFlow 2.7.0-fork.2 (2026-12-25)
 
 **MFlow finds Resolve again after Resolve was closed and reopened.** Programs started from inside
 Resolve can inherit its network sockets. If one is still open when Resolve closes or crashes (MFlow
@@ -25,7 +41,7 @@ Also fixed:
 - Loading `fusionscript` directly, the fallback for a missing scripting module, never worked on Windows.
 - Python 3.13 and 3.14 are found. Routine messages are no longer logged as warnings.
 
-## 2.7.0-fork.1 (2026-12-22)
+## MFlow 2.7.0-fork.1 (2026-12-22)
 
 **The window no longer freezes while Resolve is busy.** Resolve's scripting library blocks the whole
 Python process during every call, so any slow answer froze MFlow, most visibly when bringing it to the

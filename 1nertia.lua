@@ -1,6 +1,6 @@
--- MFlow launcher
+-- 1nertia launcher
 -- Place in: %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\
--- In Resolve (Fusion page): Workspace > Scripts > MFlow
+-- In Resolve (Fusion page): Workspace > Scripts > 1nertia
 
 local is_win = (package.config:sub(1,1) == "\\")
 local sep     = is_win and "\\" or "/"
@@ -12,29 +12,29 @@ local script_dir = (debug.getinfo(1,"S").source or ""):match("^@(.+)[/\\][^/\\]+
 local function default_mflow_dir()
     if is_win then
         local la = os.getenv("LOCALAPPDATA") or ""
-        if la ~= "" then return la .. "\\MFlow" end
+        if la ~= "" then return la .. "\\1nertia" end
         local up = os.getenv("USERPROFILE") or os.getenv("HOME") or "C:\\Users\\Default"
-        return up .. "\\AppData\\Local\\MFlow"
+        return up .. "\\AppData\\Local\\1nertia"
     else
         local home = os.getenv("HOME") or "/tmp"
         if os.getenv("APPDATA") then -- shouldn't happen but guard
-            return home .. "/MFlow"
+            return home .. "/1nertia"
         end
-        -- macOS: ~/Library/Application Support/MFlow
-        -- Linux: ~/.local/share/MFlow
+        -- macOS: ~/Library/Application Support/1nertia
+        -- Linux: ~/.local/share/1nertia
         local platform_path = home .. (is_win and "" or "/Library/Application Support")
-        local linux_path    = home .. "/.local/share/MFlow"
+        local linux_path    = home .. "/.local/share/1nertia"
         local mac_test = io.open(home .. "/Library", "r")
-        if mac_test then mac_test:close(); return home .. "/Library/Application Support/MFlow"
+        if mac_test then mac_test:close(); return home .. "/Library/Application Support/1nertia"
         else return linux_path end
     end
 end
 
--- ── Read mflow_path.txt if present ───────────────────────────────────────────
+-- ── Read 1nertia_path.txt if present ───────────────────────────────────────────
 local mflow_dir = default_mflow_dir()
 local txt_paths = {
-    script_dir .. sep .. "mflow_path.txt",
-    mflow_dir  .. sep .. "mflow_path.txt",
+    script_dir .. sep .. "1nertia_path.txt",
+    mflow_dir  .. sep .. "1nertia_path.txt",
 }
 for _, tp in ipairs(txt_paths) do
     local f = io.open(tp, "r")
@@ -50,9 +50,9 @@ local main_py = mflow_dir .. sep .. "main.py"
 local check = io.open(main_py, "r")
 if not check then
     -- Show error via a temp file that gets printed — best we can do in Lua
-    local err_msg = "[MFlow] ERROR: main.py not found at: " .. main_py ..
-                    "\nRun install.py first, or edit mflow_path.txt at:\n" ..
-                    (script_dir ~= "" and (script_dir .. sep .. "mflow_path.txt") or "(script dir unknown)")
+    local err_msg = "[1nertia] ERROR: main.py not found at: " .. main_py ..
+                    "\nRun install.py first, or edit 1nertia_path.txt at:\n" ..
+                    (script_dir ~= "" and (script_dir .. sep .. "1nertia_path.txt") or "(script dir unknown)")
     print(err_msg)
     return
 end
@@ -61,10 +61,10 @@ check:close()
 -- ── Find Python ───────────────────────────────────────────────────────────────
 local python_exe = nil
 
--- 1. python_path.txt written by install.py
+-- 1. 1nertia_python.txt written by install.py
 local py_txt_paths = {
-    script_dir .. sep .. "python_path.txt",
-    mflow_dir  .. sep .. "python_path.txt",
+    script_dir .. sep .. "1nertia_python.txt",
+    mflow_dir  .. sep .. "1nertia_python.txt",
 }
 for _, pp in ipairs(py_txt_paths) do
     local f = io.open(pp, "r")
@@ -136,32 +136,32 @@ if is_win then
     end
 
     local vbs_path = os.getenv("TEMP") or os.getenv("TMP") or "."
-    vbs_path = vbs_path .. sep .. "mflow_launch_" .. tostring(os.time()) .. ".vbs"
+    vbs_path = vbs_path .. sep .. "1nertia_launch_" .. tostring(os.time()) .. ".vbs"
 
     local vbs = io.open(vbs_path, "w")
     if vbs then
         -- Escape the finished command, its own quotes included. Escaping only
         -- the paths gives a script that doesn't compile, and //B hides that.
         local run_cmd = vbs_escape(string.format('"%s" "%s"', python_exe, main_py))
-        vbs:write('Set MFlowShell = CreateObject("WScript.Shell")\n')
+        vbs:write('Set AppShell = CreateObject("WScript.Shell")\n')
         -- 1 = normal window. With 0 (hidden) Windows also hides the first
-        -- window the program itself opens: MFlow runs, but nobody sees it.
-        vbs:write('MFlowShell.Run "' .. run_cmd .. '", 1, False\n')
+        -- window the program itself opens: 1nertia runs, but nobody sees it.
+        vbs:write('AppShell.Run "' .. run_cmd .. '", 1, False\n')
         vbs:write('CreateObject("Scripting.FileSystemObject").DeleteFile WScript.ScriptFullName\n')
         vbs:close()
 
-        print("[MFlow] Launching via: " .. python_exe)
+        print("[1nertia] Launching via: " .. python_exe)
         os.execute(string.format('wscript.exe //B //Nologo "%s"', vbs_path))
     else
         -- Fallback: VBS could not be written (e.g. read-only TEMP) — still
         -- attempt a direct launch rather than silently doing nothing, even
         -- though this reintroduces the brief console flash.
         local cmd = string.format('start "" /B "%s" "%s"', python_exe, main_py)
-        print("[MFlow] VBS launcher unavailable, falling back to: " .. cmd)
+        print("[1nertia] VBS launcher unavailable, falling back to: " .. cmd)
         os.execute(cmd)
     end
 else
-    local cmd = string.format('"%s" "%s" > /tmp/mflow.log 2>&1 &', python_exe, main_py)
-    print("[MFlow] Launching: " .. cmd)
+    local cmd = string.format('"%s" "%s" > /tmp/1nertia.log 2>&1 &', python_exe, main_py)
+    print("[1nertia] Launching: " .. cmd)
     os.execute(cmd)
 end

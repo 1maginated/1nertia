@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
-<title>MFlow</title>
+<title>1nertia</title>
 <style>
 @font-face{font-family:'Monaspace';src:url('Monaspace_Neon_Var.woff2') format('woff2');font-weight:100 900;font-style:normal}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -537,6 +537,12 @@ body.stagger-active .scan-stagger-ord{display:inline-block}
 .s-header-close:hover{border-color:var(--accent);color:var(--accent)}
 .s-section{padding:13px 18px;border-bottom:1px solid var(--border)}
 .s-section-last{border-bottom:none}
+.about-line{font-size:11px;line-height:1.6;color:var(--text)}
+.about-dim{color:var(--muted);margin-top:2px}
+.about-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.about-link{background:none;border:none;padding:0;font:inherit;font-size:11px;color:var(--text);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hl-high)}
+.about-link:hover,.about-link:focus-visible{color:var(--accent);text-decoration-color:var(--accent)}
 .s-section-label{font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--accent);
   text-transform:uppercase;margin-bottom:10px;opacity:.8}
 .s-muted-val{color:var(--muted);font-weight:400}
@@ -926,9 +932,9 @@ try {
 
 <!-- ═══════════════════ TITLEBAR ═══════════════════ -->
 <div id="titlebar">
-  <span id="appname"><span id="nm">M</span><span id="nf">Flow</span></span>
+  <span id="appname"><span id="nm">1</span><span id="nf">nertia</span></span>
   <span class="badge" id="badge-fluid" data-i18n="badge.fluid">FLUID</span>
-  <span id="version">v2.7.0-fork.2</span>
+  <span id="version"></span>
   <div class="spacer"></div>
   <div id="conn-row">
     <div id="conn-dot"></div>
@@ -1542,7 +1548,7 @@ try {
         onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
         <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;flex-shrink:0"><path d="M11 18h2v-2h-2v2Zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4Z"/></svg>
-        How to use MFlow
+        How to use <span data-brand="name" style="margin-left:-3px">1nertia</span>
       </button>
     </div>
     <div class="s-section">
@@ -1706,12 +1712,12 @@ try {
         <label class="s-check"><input type="checkbox" id="s-aa2" onchange="applyAA(this.checked)"> Auto-apply on curve change</label>
         <label class="s-check"><input type="checkbox" id="s-auto-comp" checked onchange="setAutoComp(this.checked)"> Auto-follow active composition <span class="s-muted-val">(recommended)</span></label>
         <label class="s-check"><input type="checkbox" id="s-gpu" checked> GPU acceleration <span class="s-muted-val">(disable if UI freezes on startup)</span></label>
-        <label class="s-check"><input type="checkbox" id="s-ghotkey" onchange="setGlobalHotkey(this.checked)"> Global Ctrl+R triggers Scan All <span class="s-muted-val">(works even when MFlow isn't focused — Windows only)</span></label>
+        <label class="s-check"><input type="checkbox" id="s-ghotkey" onchange="setGlobalHotkey(this.checked)"> Global Ctrl+R triggers Scan All <span class="s-muted-val">(works even when 1nertia isn't focused — Windows only)</span></label>
         <label class="s-check"><input type="checkbox" id="s-use-playhead" onchange="setUseManualRange(this.checked)"> Use manual FROM/TO range <span class="s-muted-val">(otherwise Apply automatically targets the playhead's keyframe segment — when checked, the FROM/TO controls reappear in the bottom bar)</span></label>
         <label class="s-check" id="s-precise-row"><input type="checkbox" id="s-precise-playhead" onchange="if(backend&&backend.set_precise_playhead)try{backend.set_precise_playhead(this.checked);}catch(_){}"> Precise playhead mode <span class="s-muted-val">(require playhead to be strictly between two keyframes — off by default, snaps to nearest keyframes)</span></label>
       </div>
     </div>
-    <div class="s-section s-section-last">
+    <div class="s-section">
       <div class="s-section-label">Data</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="s-btn" onclick="exportPresets()">↑ Export presets</button>
@@ -1721,6 +1727,18 @@ try {
         <button class="s-btn" onclick="backend&&backend.export_settings()">↑ Export settings</button>
         <button class="s-btn" onclick="backend&&backend.import_settings(s=>{ if(s){ try{ applySettingsUI(JSON.parse(s)); }catch(e){ console.error('[Settings] import_settings RPC: JSON.parse failed: '+e); } } })">↓ Import settings</button>
         <button class="s-btn" onclick="openDebug()" style="grid-column:1/-1">Debug Console</button>
+      </div>
+    </div>
+    <div class="s-section s-section-last" id="s-about">
+      <div class="s-section-label" data-i18n="settings.about">About</div>
+      <div class="about-line"><b data-brand="name">1nertia</b> <span data-brand="version"></span> by <span data-brand="author">1MAGINATED</span></div>
+      <div class="about-line about-dim"><span data-brand="credit">Based on MFlow by MaaruAx, which is based on FFlow by Mison.</span>
+        Free software under the AGPL-3.0, with no warranty. You may share and change it.</div>
+      <div class="about-links">
+        <button class="about-link" onclick="openLink('source')">Source code</button>
+        <button class="about-link" onclick="openLink('issues')">Report a bug</button>
+        <button class="about-link" onclick="openLink('original')">Original MFlow</button>
+        <button class="about-link" onclick="openLink('store')">More from 1MAGINATED</button>
       </div>
     </div>
     <div class="s-foot">
@@ -1788,6 +1806,21 @@ function populateLangSelect(jsonStr) {
 }
 
 const $ = id => document.getElementById(id);
+
+// Name, version and credit come from branding.json (main.py injects them).
+const BRAND = window.__APP_BRAND__ || null;
+function applyBrand() {
+  if (!BRAND) return;
+  document.title = BRAND.name;
+  $('nm').textContent = BRAND.name.slice(0, 1);
+  $('nf').textContent = BRAND.name.slice(1);
+  $('version').textContent = 'v' + BRAND.version;
+  document.querySelectorAll('[data-brand]').forEach(el => { el.textContent = BRAND[el.dataset.brand] || ''; });
+}
+applyBrand();
+document.addEventListener('DOMContentLoaded', applyBrand);  // the welcome overlay comes after this script
+/** Open one of the app's own links by key, see LINKS in core/branding.py */
+function openLink(key) { if (backend && backend.open_link) backend.open_link(key); }
 
 // ═══════════════════════════════════════════════════════════════
 // § 2. DOCK-MODE (loaded via ?dock=X for external windows)
@@ -5191,7 +5224,7 @@ function applySettingsUI(s) {
   }
   if (s.sidebar_hidden) {
     // Restore panel visibility without toggling — apply the saved state directly
-    // so the panels start in the same configuration as when the user last closed MFlow.
+    // so the panels start in the same configuration as when the user last closed the app.
     const sh = s.sidebar_hidden;
     if (sh.left  !== undefined && sh.left  !== leftHidden)  toggleSidebar('left');
     if (sh.right !== undefined && sh.right !== rightHidden) toggleSidebar('right');
@@ -5324,7 +5357,7 @@ function exportTheme() {
   // interface_colors omitted — it is a strict subset of colors (base/surface/overlay/border/text/muted)
   // and having both fields caused stale values to persist across theme switches.
   const data={name,author:'',version:1,colors,mode_colors:{...MODE_COLORS},grid_colors:{grid:GRID_COLOR,cross:CROSS_COLOR,handle_fill:HANDLE_FILL,edge:EDGE_COLOR}};
-  if(backend&&backend.export_theme_dialog){backend.export_theme_dialog(name,JSON.stringify(data));}else{_downloadJSON('MFlow_theme_'+name.replace(/\s+/g,'_')+'.json',data);}
+  if(backend&&backend.export_theme_dialog){backend.export_theme_dialog(name,JSON.stringify(data));}else{_downloadJSON('1nertia_theme_'+name.replace(/\s+/g,'_')+'.json',data);}
   setStatus(t('status.theme_exported'),'var(--accent)');
 }
 function importThemeFile() {
@@ -5334,7 +5367,7 @@ function importThemeFile() {
 }
 function exportPresets() {
   const lib=library, lp=allPresets.filter(p=>(p.library||'easing')===lib);
-  _downloadJSON((activeProfile||'MFlow')+'_'+lib+'.json',{version:1,profile_name:activeProfile||'MFlow',library:lib,presets:lp.map(p=>{const e={name:p.name,library:p.library||'easing'};if(p.h1)e.h1=p.h1;if(p.h2)e.h2=p.h2;if(p.params)e.params=p.params;return e;})});
+  _downloadJSON((activeProfile||'1nertia')+'_'+lib+'.json',{version:1,profile_name:activeProfile||'1nertia',library:lib,presets:lp.map(p=>{const e={name:p.name,library:p.library||'easing'};if(p.h1)e.h1=p.h1;if(p.h2)e.h2=p.h2;if(p.params)e.params=p.params;return e;})});
   setStatus('Exported '+lp.length+' '+t('status.presets_exported'),'var(--accent)');
 }
 async function importPresetsFile() {
@@ -5608,7 +5641,7 @@ document.addEventListener('click', e => {
 
     <!-- Header -->
     <div id="wlc-head">
-      <span id="wlc-brand">MFlow</span>
+      <span id="wlc-brand" data-brand="name">1nertia</span>
       <span id="wlc-subtitle">Quick Reference</span>
       <button id="wlc-x" onclick="closeWelcome()">&#215;</button>
     </div>
@@ -5620,7 +5653,7 @@ document.addEventListener('click', e => {
         <div class="wlc-step">
           <span class="wlc-step-n">01</span>
           <span class="wlc-step-label">Connect</span>
-          <span class="wlc-step-hint">MFlow auto-connects to an open DaVinci Resolve session on launch.</span>
+          <span class="wlc-step-hint"><span data-brand="name">1nertia</span> auto-connects to an open DaVinci Resolve session on launch.</span>
         </div>
         <div class="wlc-step">
           <span class="wlc-step-n">02</span>
@@ -5697,7 +5730,7 @@ document.addEventListener('click', e => {
           <div class="wlc-card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">
             <div class="wlc-tip-row"><b>Invert</b> flips the curve vertically — turns ease-in into ease-out instantly.</div>
             <div class="wlc-tip-row">The <b>Panels</b> menu lets you hide or tear off panels into separate windows.</div>
-            <div class="wlc-tip-row">Themes live in <span class="wlc-tip-code">~/.mflow/themes/</span> — export one from Settings to see the JSON format.</div>
+            <div class="wlc-tip-row">Themes live in the <span class="wlc-tip-code">1nertia/themes</span> folder in your user data — export one from Settings to see the JSON format.</div>
             <div class="wlc-tip-row"><b>Auto Apply</b> writes the curve on every handle drag, without pressing Apply.</div>
           </div>
         </div>

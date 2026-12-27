@@ -1,31 +1,38 @@
 ================================================
-  MFlow — Manual Installation Guide
+  1nertia - Installation
 ================================================
 
+You need DaVinci Resolve Studio 18 or newer, or free Resolve 21.0 or older.
+Free Resolve 21.1 and later no longer run Python scripts, so 1nertia can't
+work there.
+
 AUTOMATIC (recommended):
-  Run install.py with Python 3.9+
+  Run install.py with Python 3.9 or newer from python.org
 
 MANUAL:
 
-1. Copy the MFlow folder to:
-   Windows: %LOCALAPPDATA%\MFlow
-   Mac:     ~/Library/Application Support/MFlow
-   Linux:   ~/.local/share/MFlow
+1. Copy the whole folder to:
+   Windows: %LOCALAPPDATA%\1nertia
+   Mac:     ~/Library/Application Support/1nertia
+   Linux:   ~/.local/share/1nertia
 
-2. Install dependencies:
+2. Install the one dependency:
    pip install PySide6
 
-3a. Studio launcher (any Resolve page):
-    Copy MFlow.lua + python_path.txt to:
+3a. Studio (any Resolve page):
+    Copy 1nertia.lua + 1nertia_python.txt + 1nertia_path.txt to:
     %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\
-    Then in Resolve: Workspace > Scripts > MFlow
+    Then in Resolve: Workspace > Scripts > 1nertia
 
-3b. Free launcher (Fusion page only):
-    Copy MFlow_Free.py + mflow_path.txt to:
+3b. Free Resolve 21.0 or older (Fusion page only):
+    Copy 1nertia_Free.py + 1nertia_path.txt to:
     %APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Comp\
-    Then in Resolve (Fusion page): Scripts > Comp > MFlow_Free
+    Then in Resolve (Fusion page): Scripts > Comp > 1nertia_Free
 
-4. python_path.txt: path to your python.exe
-   mflow_path.txt:  path to your MFlow install folder
+4. 1nertia_python.txt: path to your python.exe
+   1nertia_path.txt:   path to your 1nertia folder
+
+MFlow can stay installed. 1nertia copies your MFlow presets, themes and
+settings the first time it starts, and leaves MFlow's own files alone.
 
 ================================================

@@ -168,7 +168,7 @@ def remap_spline_keys(spline, mapping: dict) -> RemapResult:
     # a failure here is cosmetic (a stray keyframe ~10M frames away), not
     # destructive, so it's logged but doesn't fail the whole operation.
     if not _delete_keyframes(spline, [anchor]):
-        log.warning(f"[MFlow] remap_spline_keys: anchor cleanup failed on '{name}' — "
+        log.warning(f"[1nertia] remap_spline_keys: anchor cleanup failed on '{name}' — "
                      f"harmless stray keyframe left far outside the real range")
 
     return RemapResult(True, f"remapped {len(mapping)} keyframe(s)", name)
@@ -185,7 +185,7 @@ def restore_spline_keys(spline, original_kf: dict) -> bool:
     get_kf = getattr(spline, "GetKeyFrames", None)
     set_kf = getattr(spline, "SetKeyFrames", None)
     if not callable(get_kf) or not callable(set_kf):
-        log.warning(f"[MFlow] restore_spline_keys: '{name}' missing GetKeyFrames/SetKeyFrames")
+        log.warning(f"[1nertia] restore_spline_keys: '{name}' missing GetKeyFrames/SetKeyFrames")
         return False
     if not original_kf:
         return True
@@ -197,11 +197,11 @@ def restore_spline_keys(spline, original_kf: dict) -> bool:
 
     _call_set_kf(spline, {anchor: {1: 0.0}})
     if not _anchor_present(spline, anchor):
-        log.warning(f"[MFlow] restore_spline_keys: anchor write failed on '{name}' — aborted")
+        log.warning(f"[1nertia] restore_spline_keys: anchor write failed on '{name}' — aborted")
         return False
 
     if current_times and not _delete_keyframes(spline, current_times):
-        log.warning(f"[MFlow] restore_spline_keys: could not clear current state on '{name}'")
+        log.warning(f"[1nertia] restore_spline_keys: could not clear current state on '{name}'")
         _delete_keyframes(spline, [anchor])
         return False
 
@@ -209,8 +209,8 @@ def restore_spline_keys(spline, original_kf: dict) -> bool:
     _strip_locks(new_tbl)
     ok = _call_set_kf(spline, new_tbl)
     if not _delete_keyframes(spline, [anchor]):
-        log.warning(f"[MFlow] restore_spline_keys: anchor cleanup failed on '{name}' — "
+        log.warning(f"[1nertia] restore_spline_keys: anchor cleanup failed on '{name}' — "
                      f"harmless stray keyframe left far outside the real range")
     if not ok:
-        log.warning(f"[MFlow] restore_spline_keys: rewrite failed on '{name}'")
+        log.warning(f"[1nertia] restore_spline_keys: rewrite failed on '{name}'")
     return ok

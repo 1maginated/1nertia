@@ -7,7 +7,8 @@ Anything that does is a *_job method, submitted to self._worker (see
 core/fusion_client.py). Jobs report back through signals.
 """
 import inspect, json, os, sys, time
-from PySide6.QtCore import Qt, QObject, Slot, Signal, QTimer, QRunnable, QThreadPool
+from PySide6.QtCore import Qt, QObject, Slot, Signal, QTimer, QRunnable, QThreadPool, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog, QApplication
 
 from core.preset_manager  import (load_profiles, save_profiles, add_preset,
@@ -16,6 +17,7 @@ from core.preset_manager  import (load_profiles, save_profiles, add_preset,
                                    reorder_presets as _reorder_presets_lib)
 import logging
 log = logging.getLogger("mflow")
+from core.branding import APP_NAME, LINKS
 from core.platform_config import settings_file, themes_dir, bundled_themes_dir, language_dir, win_subprocess_kwargs
 from core.platform_config import resolve_running
 from core.resolve_connection import get_comp, warmup_fusion_api
@@ -173,8 +175,8 @@ class Backend(QObject):
         self._resolve  = resolve  # stored from startup or reconnect
         self._resolve_pid = None  # the Resolve we are connected to, if known
         self._fu       = None    # cached Fusion scripting object
-        # Free mode: Resolve injects 'app' directly into MFlow_Free.py at
-        # script-launch time (see MFlow_Free.py) — there is no scriptapp()
+        # Free mode: Resolve injects 'app' directly into 1nertia_Free.py at
+        # script-launch time (see 1nertia_Free.py) — there is no scriptapp()
         # call anywhere in that path, so we never obtain a `resolve` object
         # at all, only `fusion_app`. That injected reference is a one-time
         # snapshot for this script run; there is no documented API to
@@ -397,6 +399,13 @@ class Backend(QObject):
             f'</div>'
         )
 
+    @Slot(str)
+    def open_link(self, key: str):
+        """Open one of this fork's own links in the user's browser."""
+        url = LINKS.get(key)
+        if url:
+            QDesktopServices.openUrl(QUrl(url))
+
     @Slot(str, str)
     def open_external_dock(self, panel_id: str, title: str):
         """Open a panel in a separate PySide6 window loading dock.html."""
@@ -418,7 +427,7 @@ class Backend(QObject):
             return
 
         dlg = QDialog(None)  # None parent = truly independent window
-        dlg.setWindowTitle(f"MFlow — {title}")
+        dlg.setWindowTitle(f"{APP_NAME} — {title}")
         dlg.resize(400, 500)
         dlg.setWindowFlags(
             Qt.WindowType.Window |
@@ -582,7 +591,7 @@ class Backend(QObject):
     def _not_connected_text(self):
         if self._is_free_mode:
             return ("Couldn't get a fresh connection. Close this window and "
-                    "run Scripts > Comp > MFlow_Free again from Resolve.")
+                    "run Scripts > Comp > 1nertia_Free again from Resolve.")
         return ("Not connected \u2014 open Resolve and set "
                 "Preferences > General > External scripting: Local")
 
@@ -835,7 +844,7 @@ class Backend(QObject):
     def _debug_info_job(self) -> str:
         import platform as _pl, sys as _sys
         lines = []
-        lines.append(f"=== MFlow Debug ===")
+        lines.append(f"=== {APP_NAME} Debug ===")
         lines.append(f"Python:    {_sys.version}")
         lines.append(f"Platform:  {_pl.platform()}")
         lines.append(f"Mode:      {self._mode}  zeta={self._phys_zeta:.3f}  omega={self._phys_omega_n:.2f}")
@@ -1046,7 +1055,7 @@ class Backend(QObject):
             except Exception as e:
                 log.debug("[Fusion] _resolve.Fusion() raised: %s", e)
         # 1b. Free mode: the object Resolve injected directly at script
-        # launch time (see MFlow_Free.py) is a live Fusion reference that
+        # launch time (see 1nertia_Free.py) is a live Fusion reference that
         # was never being tried here at all — every path above and below
         # this one assumes an external scriptapp()-style connection, which
         # Free never has. This was the direct cause of list_comps() and
@@ -1328,7 +1337,7 @@ class Backend(QObject):
                         "params": raw.get("params", old["params"]) if isinstance(raw.get("params"), dict) else old["params"],
                     })
                 except Exception as e:
-                    log.warning("[MFlow] qqq_slots[%d] malformed, keeping previous: %s", i, e)
+                    log.warning("[1nertia] qqq_slots[%d] malformed, keeping previous: %s", i, e)
                     new_slots.append(old)
             self._qqq_slots = new_slots
         if "seq_segments" in d and isinstance(d["seq_segments"], list):
@@ -1367,7 +1376,7 @@ class Backend(QObject):
                         "keyframes": kfs_clean,
                     })
                 except Exception as e:
-                    log.warning("[MFlow] seq_segments[%d] malformed, keeping previous: %s", i, e)
+                    log.warning("[1nertia] seq_segments[%d] malformed, keeping previous: %s", i, e)
                     new_segs.append(old)
             self._seq_segments = new_segs
         self._seq_reverse_out = bool(d.get("seq_reverse_out", self._seq_reverse_out))
@@ -1494,7 +1503,7 @@ class Backend(QObject):
         try:
             kf = spline.GetKeyFrames()
         except Exception as e:
-            log.warning(f"[MFlow] _apply_stagger_shift: GetKeyFrames failed on "
+            log.warning(f"[1nertia] _apply_stagger_shift: GetKeyFrames failed on "
                         f"'{tool_name}::{inp_id}': {e}")
             return
         if not isinstance(kf, dict) or not kf:
@@ -1505,7 +1514,7 @@ class Backend(QObject):
         if baseline is None or len(baseline) != len(current_times):
             baseline = current_times
             self._stagger_baseline[key] = baseline
-            log.info(f"[MFlow] _apply_stagger_shift: '{key}' captured new baseline={baseline}")
+            log.info(f"[1nertia] _apply_stagger_shift: '{key}' captured new baseline={baseline}")
 
         target_times = [t + offset for t in baseline]
         mapping = {}
@@ -1516,10 +1525,10 @@ class Backend(QObject):
             if abs(new_t - old_f) > 1e-6:
                 mapping[old_t] = new_t
         if not mapping:
-            log.info(f"[MFlow] _apply_stagger_shift: '{key}' already at offset={offset}, nothing to move")
+            log.info(f"[1nertia] _apply_stagger_shift: '{key}' already at offset={offset}, nothing to move")
             return
         result = remap_spline_keys(spline, mapping)
-        log.info(f"[MFlow] _apply_stagger_shift: '{key}' offset={offset} "
+        log.info(f"[1nertia] _apply_stagger_shift: '{key}' offset={offset} "
                  f"baseline={baseline} ok={result.ok} msg={result.message}")
 
     @Slot()
@@ -1538,7 +1547,7 @@ class Backend(QObject):
             kf = spline.GetKeyFrames()
             after_times = {self._t_key(t) for t in kf.keys()} if kf else set()
         except Exception as e:
-            log.warning(f"[MFlow] _register_okf_points: GetKeyFrames failed: {e}")
+            log.warning(f"[1nertia] _register_okf_points: GetKeyFrames failed: {e}")
             return
         new_times = after_times - before_times
         if not new_times:
@@ -1546,7 +1555,7 @@ class Backend(QObject):
         key = f"{tool_name}::{inp_id}"
         reg = self._okf_registry.setdefault(key, set())
         reg.update(new_times)
-        log.info(f"[MFlow] _register_okf_points: key={key} new={sorted(new_times)} "
+        log.info(f"[1nertia] _register_okf_points: key={key} new={sorted(new_times)} "
                   f"registry_now={sorted(reg)}")
 
     def _okf_snapshot_times(self, spline):
@@ -1638,7 +1647,7 @@ class Backend(QObject):
                     while hi < n - 1 and self._t_key(times[hi]) in reg:
                         hi += 1
                     if (lo, hi) != (seg_idx, seg_idx + 1):
-                        log.info(f"[MFlow] _playhead_segments: widened past OKF points "
+                        log.info(f"[1nertia] _playhead_segments: widened past OKF points "
                                   f"key={okf_key} raw=({seg_idx+1},{seg_idx+2}) "
                                   f"widened=({lo+1},{hi+1}) registry={sorted(reg)}")
                         # JS's h1/h2 were computed for the RAW (narrow) segment
@@ -1653,7 +1662,7 @@ class Backend(QObject):
                             dtf, dvf = float(k1) - float(k0), v1 - v0
                             resync_h1 = self._okf_extract_handle(e0, "RH", dtf, dvf)
                             resync_h2 = self._okf_extract_handle(e1, "LH", dtf, dvf)
-                            log.info(f"[MFlow] _playhead_segments: resynced handles "
+                            log.info(f"[1nertia] _playhead_segments: resynced handles "
                                       f"h1={resync_h1} h2={resync_h2}")
             return [(lo + 1, hi + 1)], resync_h1, resync_h2
         if scope == 'playhead_behind':
@@ -2048,7 +2057,7 @@ class Backend(QObject):
         squash_stretch_msgs = []
         squash_stretch_done_for = set()  # tool ids already handled this apply
         try:
-            self._comp.StartUndo("MFlow: Apply")
+            self._comp.StartUndo(f"{APP_NAME}: Apply")
             self._comp.Lock()
             for _order_idx, (tool_obj, inp_dict) in enumerate(work_items):
                 tool_names.append(tool_obj.Name)
@@ -2060,7 +2069,7 @@ class Backend(QObject):
                     spline = self._get_spline(meta["input_obj"])
                     if spline is None:
                         no_spline += 1
-                        log.warning(f"[MFlow] _do_apply: no BezierSpline for '{inp_id}' on '{tool_obj.Name}'")
+                        log.warning(f"[1nertia] _do_apply: no BezierSpline for '{inp_id}' on '{tool_obj.Name}'")
                         continue
                     if stagger_offset:
                         self._apply_stagger_shift(spline, stagger_offset, tool_obj.Name, inp_id)
@@ -2155,7 +2164,7 @@ class Backend(QObject):
         elif failed > 0:
             self.apply_done.emit(False,
                 f"Apply failed on {failed} input(s). "
-                f"See mflow.log in your user folder \\.mflow\\ for [MFlow] details.")
+                f"See 1nertia.log in your user folder \\.1nertia\\ for details.")
         else:
             self.apply_done.emit(False, "No animated inputs found.")
 
@@ -2206,7 +2215,7 @@ class Backend(QObject):
                                     if not callable(get_kf): continue
                                     sd = get_kf()
                                     if isinstance(sd, dict) and len(sd) >= 2:
-                                        log.info(f"[MFlow] _get_spline: PolyPath → Displacement BezierSpline '{sub_tool.Name}'")
+                                        log.info(f"[1nertia] _get_spline: PolyPath → Displacement BezierSpline '{sub_tool.Name}'")
                                         return sub_tool
                                 except Exception:
                                     continue
@@ -2427,14 +2436,14 @@ class Backend(QObject):
                 weights.append(weight)
             blended = blend_baked(slot_bakes, weights, t0, t1, v0, v1)
             if not blended:
-                log.warning("[MFlow] \"???\": no active slots (all empty/zero-weight) — nothing to apply")
+                log.warning("[1nertia] \"???\": no active slots (all empty/zero-weight) — nothing to apply")
                 return False
             return apply_baked(spline, blended, t_start=t0, t_end=t1)
         if mode == "labs":
             frames = concat_labs_segments(self._seq_segments, t0, v0, t1, v1, fps,
                                           reverse_out=self._seq_reverse_out)
             if not frames:
-                log.warning("[MFlow] labs: no usable segments — nothing to apply")
+                log.warning("[1nertia] labs: no usable segments — nothing to apply")
                 return False
             return apply_baked(spline, frames, t_start=t0, t_end=t1)
         if mode == "elastic":
@@ -2742,7 +2751,7 @@ class Backend(QObject):
             return
         path, _ = QFileDialog.getSaveFileName(
             None, "Export Presets",
-            f"MFlow_presets_{self._mode}.json", "JSON (*.json)")
+            f"1nertia_presets_{self._mode}.json", "JSON (*.json)")
         if not path:
             return
         if _wj(path, presets):

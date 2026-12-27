@@ -1,5 +1,5 @@
 """
-MFlow — entry point.
+1nertia — entry point.
 Run: python main.py
 """
 import sys, os, json, traceback, logging, faulthandler, glob, time
@@ -9,7 +9,7 @@ import sys, os, json, traceback, logging, faulthandler, glob, time
 _IS_HOST = "--fusion-host" in sys.argv
 
 # ── Session id: shared with the Fusion host via env var ──────────────
-_LOG_DIR = os.path.join(os.path.expanduser("~"), ".mflow")
+_LOG_DIR = os.path.join(os.path.expanduser("~"), ".1nertia")
 _SESSIONS_DIR = os.path.join(_LOG_DIR, "sessions")
 os.makedirs(_SESSIONS_DIR, exist_ok=True)
 
@@ -51,7 +51,7 @@ if not hasattr(builtins, "OrderedDict"):
     builtins.OrderedDict = _OD
 
 # ── Logging: rotating monolithic log + one file per session + stdout ─────────
-_LOG_PATH = os.path.join(_LOG_DIR, "mflow.log")
+_LOG_PATH = os.path.join(_LOG_DIR, "1nertia.log")
 _SESSION_LOG_PATH = os.path.join(_SESSIONS_DIR, f"session_{_SESSION_ID}.log")
 _LOG_FORMAT = "%(asctime)s [SID:%(session_id)s] [PID:%(process)d] [%(levelname)s] %(message)s"
 
@@ -61,7 +61,7 @@ class _SessionIdFilter(logging.Filter):
         return True
 
 if _IS_HOST:
-    # Never opens mflow.log directly — a shared handle across processes was
+    # Never opens 1nertia.log directly — a shared handle across processes was
     # the direct cause of a prior logging-corruption crash. Own file, keyed
     # by PID, tagged with the parent's session id for correlation.
     _HOST_LOG_PATH = os.path.join(_LOG_DIR, f"host_{os.getpid()}.log")
@@ -132,6 +132,7 @@ if _IS_HOST:
     _host_main()
 
 try:
+    from core.branding import APP_NAME, VERSION, for_page
     from PySide6.QtWidgets import QApplication, QMainWindow
     from PySide6.QtWebEngineWidgets import QWebEngineView
     from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
@@ -159,7 +160,7 @@ HOTKEY_ID_SCAN_ALL = 1
 class _LoggedPage(QWebEnginePage):
     """QWebEnginePage subclass that forwards JS console.log/warn/error output
     to the Python logger so keyboard events and JS errors are visible in
-    ~/.mflow/mflow.log without needing browser DevTools."""
+    ~/.1nertia/1nertia.log without needing browser DevTools."""
 
     _JS_LEVELS = {0: log.info, 1: log.warning, 2: log.error, 3: log.debug}
 
@@ -173,7 +174,7 @@ class _LoggedPage(QWebEnginePage):
 
 class _GlobalHotkeyFilter(QAbstractNativeEventFilter):
     """Catches WM_HOTKEY messages registered via user32.RegisterHotKey so
-    global shortcuts work even when MFlow's window doesn't have OS
+    global shortcuts work even when 1nertia's window doesn't have OS
     focus. Windows-only — RegisterHotKey is never called on other platforms,
     so this filter simply never receives a matching message there and is a
     harmless no-op. Defensive on every line: a malformed/unexpected native
@@ -203,7 +204,7 @@ class MFlowWindow(QMainWindow):
     def _apply_native_titlebar_style(self):
         """
         Windows-only, purely cosmetic — makes the *native* titlebar dark to
-        match MFlow's theme, and requests a Mica backdrop where the OS
+        match 1nertia's theme, and requests a Mica backdrop where the OS
         supports it. Fails silently everywhere else (older Windows 10, non-
         Windows) since neither of these is required for the app to work.
 
@@ -301,11 +302,11 @@ class MFlowWindow(QMainWindow):
 
     def __init__(self, comp=None, fusion_app=None, resolve=None):
         super().__init__()
-        self.setWindowTitle("MFlow")
-        _ico_path = _resource("MFlow.ico")
+        self.setWindowTitle(APP_NAME)
+        _ico_path = _resource("app.ico")
         _ico_exists = os.path.isfile(_ico_path)
         _icon = QIcon(_ico_path)
-        log.info("[Taskbar] MFlow.ico path=%s  exists_on_disk=%s  QIcon.isNull()=%s",
+        log.info("[Taskbar] app.ico path=%s  exists_on_disk=%s  QIcon.isNull()=%s",
                  _ico_path, _ico_exists, _icon.isNull())
         self.setWindowIcon(_icon)
         if hasattr(QApplication, "instance") and QApplication.instance():
@@ -406,6 +407,7 @@ class MFlowWindow(QMainWindow):
         # lets app.html's own first-body-script apply it before first paint —
         # see the inline <script> right after <body> in app.html.
         try:
+            self._inject_brand()
             self._apply_boot_theme_injection()
         except Exception as _e:
             log.warning("[Theme] Boot-theme injection skipped: %s", _e)
@@ -417,6 +419,16 @@ class MFlowWindow(QMainWindow):
         self._view.load(QUrl.fromLocalFile(APP_HTML))
         self._view.loadFinished.connect(self._on_page_ready)
         log.info("Window created, loading UI...")
+
+    def _inject_brand(self):
+        """Gives the page its name and version before it loads."""
+        from PySide6.QtWebEngineCore import QWebEngineScript
+        script = QWebEngineScript()
+        script.setName("__app_brand__")
+        script.setSourceCode("window.__APP_BRAND__ = " + json.dumps(for_page()) + ";")
+        script.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
+        script.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
+        self._view.page().scripts().insert(script)
 
     def _apply_boot_theme_injection(self):
         """Reads the saved theme name from settings.json, resolves it to its
@@ -539,7 +551,7 @@ class MFlowWindow(QMainWindow):
         like it does nothing. Closing must never be blockable by an
         internal error."""
         log.info("[Close-PY] closeEvent entered — native close signal received by Qt")
-        log.info("Closing MFlow")
+        log.info("Closing 1nertia")
         try:
             self._unregister_global_hotkey()
         except Exception as e:
@@ -591,21 +603,21 @@ def main():
     if sys.platform == "win32":
         try:
             import ctypes
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("MFlow.MFlow.2.6.1")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(f"1MAGINATED.1nertia.{VERSION}")
         except Exception as e:
             log.debug("[Taskbar] Could not set AppUserModelID: %s", e)
 
     app = QApplication(sys.argv)
-    app.setApplicationName("MFlow")
-    app.setApplicationVersion("2.7.0-fork.2")
-    app.setWindowIcon(QIcon(_resource("MFlow.ico")))
+    app.setApplicationName(APP_NAME)
+    app.setApplicationVersion(VERSION)
+    app.setWindowIcon(QIcon(_resource("app.ico")))
 
     try:
         win = MFlowWindow()   # connects to Resolve in the background
         win.show()
 
         def _on_app_state_changed(state):
-            # ApplicationActive = MFlow is the focused window; anything else
+            # ApplicationActive = 1nertia is the focused window; anything else
             # (Inactive/Suspended/Hidden) means focus moved elsewhere — most
             # commonly the user working in Resolve's own viewport. Wrapped
             # in try/except since this fires often and must never be able

@@ -1,20 +1,21 @@
 """
-MFlow installer - python install.py
+1nertia installer - python install.py
 Works on Windows, macOS, Linux.
 Never crashes - every error is caught, explained, and continues.
 """
 import subprocess, sys, os, shutil, platform, glob, json, time, traceback
 
-MFLOW_VERSION = "2.7.0-fork.2"
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "branding.json"), encoding="utf-8") as _bf:
+    MFLOW_VERSION = json.load(_bf)["version"]
 HERE   = os.path.dirname(os.path.abspath(__file__))
 PLAT   = platform.system()
 ARCH   = platform.machine()
 PY_VER = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
 
-# -- Persistent install logging: tee stdout into a session file + mflow.log ---
-_LOG_DIR = os.path.join(os.path.expanduser("~"), ".mflow")
+# -- Persistent install logging: tee stdout into a session file + 1nertia.log ---
+_LOG_DIR = os.path.join(os.path.expanduser("~"), ".1nertia")
 _SESSIONS_DIR = os.path.join(_LOG_DIR, "sessions")
-_MONOLITHIC_LOG = os.path.join(_LOG_DIR, "mflow.log")
+_MONOLITHIC_LOG = os.path.join(_LOG_DIR, "1nertia.log")
 _MAX_INSTALL_SESSIONS = 10
 
 def _prune_old_files(directory, pattern, keep):
@@ -113,7 +114,7 @@ def _get_install_dir():
     """Return platform-appropriate app data dir, using platformdirs if available."""
     try:
         from platformdirs import user_data_dir
-        return user_data_dir("MFlow", appauthor=False)
+        return user_data_dir("1nertia", appauthor=False)
     except ImportError:
         pass
     # Manual fallback
@@ -121,12 +122,12 @@ def _get_install_dir():
         base = os.environ.get("LOCALAPPDATA") or os.path.join(
             os.environ.get("USERPROFILE", os.path.expanduser("~")), "AppData", "Local"
         )
-        return os.path.join(base, "MFlow")
+        return os.path.join(base, "1nertia")
     elif PLAT == "Darwin":
-        return os.path.expanduser("~/Library/Application Support/MFlow")
+        return os.path.expanduser("~/Library/Application Support/1nertia")
     else:
         xdg = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
-        return os.path.join(xdg, "MFlow")
+        return os.path.join(xdg, "1nertia")
 
 INSTALL_DIR = _get_install_dir()
 
@@ -326,28 +327,28 @@ def _copy_verdict(dst, expected_size=None):
 
 def write_python_path(python_exe, location):
     try:
-        path = os.path.join(location, "python_path.txt")
+        path = os.path.join(location, "1nertia_python.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(python_exe)
     except Exception as e:
-        log(f"Could not write python_path.txt: {e}", "WARN")
+        log(f"Could not write 1nertia_python.txt: {e}", "WARN")
 
 def write_mflow_path(install_dir, location):
-    """Write mflow_path.txt with the fully-expanded real path (no env vars)."""
+    """Write 1nertia_path.txt with the fully-expanded real path (no env vars)."""
     try:
         real = os.path.realpath(os.path.abspath(install_dir))
-        path = os.path.join(location, "mflow_path.txt")
+        path = os.path.join(location, "1nertia_path.txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write(real)
-        log(f"  mflow_path.txt -> {real}")
+        log(f"  1nertia_path.txt -> {real}")
     except Exception as e:
-        log(f"Could not write mflow_path.txt: {e}", "WARN")
+        log(f"Could not write 1nertia_path.txt: {e}", "WARN")
 
 # -- Main ----------------------------------------------------------------------
 def main():
     print()
     sep("=")
-    print(f"  MFlow {MFLOW_VERSION} - Installer")
+    print(f"  1nertia {MFLOW_VERSION} - Installer")
     _plat_display = {"Windows": "Windows", "Darwin": "macOS", "Linux": "Linux"}.get(PLAT, PLAT)
     print(f"  Platform: {_plat_display} ({ARCH})   Python: {PY_VER}")
     print(f"  App code:  {INSTALL_DIR}")
@@ -494,9 +495,9 @@ def main():
             log("  Try: pip install --upgrade --force-reinstall PySide6 PySide6-Addons", "")
         print()
 
-    # -- Step 3: Copy MFlow to install dir ---------------------------------
+    # -- Step 3: Copy 1nertia to install dir ---------------------------------
     sep()
-    print(f"\n[3/4] Installing MFlow to: {INSTALL_DIR}\n")
+    print(f"\n[3/4] Installing 1nertia to: {INSTALL_DIR}\n")
     _, err = safe(os.makedirs, INSTALL_DIR, exist_ok=True)
     if err:
         log(f"Cannot create install dir: {err}", "ERR")
@@ -506,18 +507,18 @@ def main():
         install_dir = INSTALL_DIR
 
     # These are normally preserved across upgrades (user configs/presets/themes)
-    KEEP_PATTERNS = {"settings.json", "profiles.json", "presets", "themes", "mflow_path.txt", "python_path.txt"}
+    KEEP_PATTERNS = {"settings.json", "profiles.json", "presets", "themes", "1nertia_path.txt", "1nertia_python.txt"}
 
     # -- Ask about a clean install if there's existing user data ------------
     clean_install = False
     if os.path.isdir(install_dir) and install_dir != HERE:
         has_existing_data = any(
             os.path.exists(os.path.join(install_dir, p)) for p in KEEP_PATTERNS
-            if p not in ("mflow_path.txt", "python_path.txt")
+            if p not in ("1nertia_path.txt", "1nertia_python.txt")
         )
         if has_existing_data:
             print()
-            log("Existing MFlow data found (settings, profiles, presets and/or themes).", "!")
+            log("Existing 1nertia data found (settings, profiles, presets and/or themes).", "!")
             yn_clean = input(
                 "  Perform a CLEAN install and erase your existing settings/presets/themes? [y/N]: "
             ).strip().lower()
@@ -530,7 +531,7 @@ def main():
     if clean_install:
         log("Clean install selected — wiping existing settings/profiles/presets/themes", "!")
         for item in KEEP_PATTERNS:
-            if item in ("mflow_path.txt", "python_path.txt"):
+            if item in ("1nertia_path.txt", "1nertia_python.txt"):
                 continue  # regenerated below regardless
             target = os.path.join(install_dir, item)
             if os.path.exists(target):
@@ -558,7 +559,7 @@ def main():
                     log(f"  Could not remove {item}: {e}", "WARN")
 
     # Guard: if install.py is running FROM inside the install dir (e.g. user
-    # navigated to %LOCALAPPDATA%\MFlow and ran install.py from there), skip the
+    # navigated to %LOCALAPPDATA%\1nertia and ran install.py from there), skip the
     # file copy entirely.  copy_tree(src, dst) with src==dst calls shutil.rmtree
     # on each subdirectory before re-copying it — if the copy then fails (e.g.
     # a lock or permission error) the directory stays deleted, which is exactly
@@ -601,15 +602,16 @@ def main():
     # -- Step 4: Install Resolve launchers ---------------------------------
     sep()
     print("\n[4/4] DaVinci Resolve integration\n")
-    print("  MFlow comes with two launchers:")
-    print("  • MFlow Studio  — MFlow.lua → Scripts/Utility   (any Resolve page, requires Studio)")
-    print("  • MFlow Free    — MFlow_Free.py → Scripts/Comp  (Fusion page only, free version)")
+    print("  1nertia comes with two launchers:")
+    print("  • 1nertia Studio  — 1nertia.lua → Scripts/Utility   (any Resolve page, requires Studio)")
+    print("  • 1nertia Free    — 1nertia_Free.py → Scripts/Comp  (Fusion page only, free Resolve 21.0 or older)")
+    print("    Resolve 21.1 and later run Python scripts in Studio only.")
     print()
 
-    yn_studio = input("  Install Studio launcher (MFlow.lua)? [Y/n]: ").strip().lower()
+    yn_studio = input("  Install Studio launcher (1nertia.lua)? [Y/n]: ").strip().lower()
     install_studio = yn_studio != 'n'
-    yn_free   = input("  Install Free launcher (MFlow_Free.py)? [Y/n]: ").strip().lower()
-    install_free   = yn_free   != 'n'
+    yn_free   = input("  Install Free launcher (1nertia_Free.py)? [y/N]: ").strip().lower()
+    install_free   = yn_free   == 'y'
     print()
 
     # 4a. Studio version — Scripts/Utility/ (any page, uses Lua + external process)
@@ -623,7 +625,7 @@ def main():
                 scripts_utility = candidates[0] if not err else None
         if scripts_utility:
             log(f"Studio launcher → {scripts_utility}")
-            for fname in ("MFlow.lua", "python_path.txt"):
+            for fname in ("1nertia.lua", "1nertia_python.txt"):
                 src = os.path.join(install_dir, fname)
                 if not os.path.isfile(src):
                     src = os.path.join(HERE, fname)
@@ -634,7 +636,7 @@ def main():
                     else:   log(f"  OK  {fname}  {_copy_verdict(dst)}")
             write_mflow_path(install_dir, scripts_utility)
         else:
-            log("Could not find or create Scripts/Utility — copy MFlow.lua manually", "WARN")
+            log("Could not find or create Scripts/Utility — copy 1nertia.lua manually", "WARN")
             for d in SCRIPTS_UTILITY.get(PLAT, []):
                 log(f"  {d}", "")
     else:
@@ -650,7 +652,7 @@ def main():
                 scripts_comp = candidates[0] if not err else None
         if scripts_comp:
             log(f"Free launcher   → {scripts_comp}")
-            for fname in ("MFlow_Free.py",):
+            for fname in ("1nertia_Free.py",):
                 src = os.path.join(install_dir, fname)
                 if not os.path.isfile(src):
                     src = os.path.join(HERE, fname)
@@ -663,7 +665,7 @@ def main():
                     log(f"  Not found: {fname}", "WARN")
             write_mflow_path(install_dir, scripts_comp)
         else:
-            log("Could not find or create Scripts/Comp — copy MFlow_Free.py manually", "WARN")
+            log("Could not find or create Scripts/Comp — copy 1nertia_Free.py manually", "WARN")
             for d in SCRIPTS_COMP.get(PLAT, []):
                 log(f"  {d}", "")
     else:
@@ -671,7 +673,7 @@ def main():
 
     # -- Summary ------------------------------------------------------------
     sep("=")
-    print(f"\n  MFlow {MFLOW_VERSION} installed")
+    print(f"\n  1nertia {MFLOW_VERSION} installed")
     print(f"  Python:    {python_exe}")
     print(f"  App code:  {install_dir}")
     try:
@@ -681,9 +683,9 @@ def main():
         pass
     print()
     if install_studio:
-        print("  Studio (any page):  Workspace > Scripts > MFlow")
+        print("  Studio (any page):  Workspace > Scripts > 1nertia")
     if install_free:
-        print("  Free   (Fusion pg): Scripts > Comp > MFlow_Free")
+        print("  Free   (Fusion pg): Scripts > Comp > 1nertia_Free")
     print()
     print(f"  Log:      {_MONOLITHIC_LOG}")
     if _INSTALL_SESSION_LOG:
