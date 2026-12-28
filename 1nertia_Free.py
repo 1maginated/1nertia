@@ -1,4 +1,4 @@
-# MFlow_Free.py
+# 1nertia_Free.py
 # ─────────────────────────────────────────────────────────────────────────────
 # Bridge for DaVinci Resolve FREE.
 # Copy this file to:
@@ -6,26 +6,26 @@
 #   Mac:     ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Support/Fusion/Scripts/Comp/
 #   Linux:   ~/.local/share/DaVinciResolve/Fusion/Scripts/Comp/
 #
-# In Resolve (Fusion page): Scripts > Comp > MFlow_Free
+# In Resolve (Fusion page): Scripts > Comp > 1nertia_Free
 #
 # HOW IT WORKS: Resolve injects 'app' (a live Fusion object) automatically
-# when executing scripts from Scripts/Comp/. We pass it directly to MFlow —
+# when executing scripts from Scripts/Comp/. We pass it directly to 1nertia —
 # no scriptapp(), no DaVinciResolveScript, no external connection needed.
 # ─────────────────────────────────────────────────────────────────────────────
 import sys, os, platform, time
 
 def _fallback_log(msg):
-    """Writes straight to mflow.log without going through main.py's logging
+    """Writes straight to 1nertia.log without going through main.py's logging
     setup — needed because everything below can fail BEFORE main is even
     importable (mflow_dir not found, PySide6 missing), which otherwise
     leaves zero trace on disk of the single most common Free-launcher
     failure mode."""
     try:
-        log_dir = os.path.join(os.path.expanduser("~"), ".mflow")
+        log_dir = os.path.join(os.path.expanduser("~"), ".1nertia")
         os.makedirs(log_dir, exist_ok=True)
         stamp = time.strftime("%Y-%m-%d %H:%M:%S")
         line = f"{stamp} [PID:{os.getpid()}] [MFLOW_FREE] {msg}\n"
-        with open(os.path.join(log_dir, "mflow.log"), "a", encoding="utf-8") as f:
+        with open(os.path.join(log_dir, "1nertia.log"), "a", encoding="utf-8") as f:
             f.write(line)
     except Exception:
         pass
@@ -44,23 +44,23 @@ def _find_mflow():
             pass
     _fallback_log(f"_find_mflow: script dir resolved to: {here or '(unresolved)'}")
 
-    # 1. mflow_path.txt next to this script (only if we resolved the script dir)
+    # 1. 1nertia_path.txt next to this script (only if we resolved the script dir)
     if here:
-        txt = os.path.join(here, "mflow_path.txt")
+        txt = os.path.join(here, "1nertia_path.txt")
         if os.path.isfile(txt):
             p = open(txt, encoding="utf-8").read().strip()
             ok = os.path.isfile(os.path.join(p, "main.py"))
-            _fallback_log(f"_find_mflow: mflow_path.txt -> {p}  main.py present={ok}")
+            _fallback_log(f"_find_mflow: 1nertia_path.txt -> {p}  main.py present={ok}")
             if ok:
                 return p
         else:
-            _fallback_log(f"_find_mflow: no mflow_path.txt at {txt}")
+            _fallback_log(f"_find_mflow: no 1nertia_path.txt at {txt}")
 
     # 2. Platform default install location
     candidates = {
-        "Windows": [os.path.join(os.environ.get("LOCALAPPDATA",""), "MFlow")],
-        "Darwin":  [os.path.expanduser("~/Library/Application Support/MFlow")],
-        "Linux":   [os.path.expanduser("~/.local/share/MFlow")],
+        "Windows": [os.path.join(os.environ.get("LOCALAPPDATA",""), "1nertia")],
+        "Darwin":  [os.path.expanduser("~/Library/Application Support/1nertia")],
+        "Linux":   [os.path.expanduser("~/.local/share/1nertia")],
     }.get(PLAT, [])
     for c in candidates:
         ok = os.path.isfile(os.path.join(c, "main.py"))
@@ -79,7 +79,7 @@ def _log_scripts_path_map(fusion_obj):
     fails to persist Path Map entries correctly (disk permission issues on
     some machines) — when that happens, Resolve can scan a different Scripts
     folder than the one this launcher's own file actually lives in, so a
-    correctly-copied MFlow_Free.py never shows up in the menu. This makes
+    correctly-copied 1nertia_Free.py never shows up in the menu. This makes
     that mismatch visible instead of silent."""
     try:
         mapped = fusion_obj.MapPath("Scripts:")
@@ -89,13 +89,13 @@ def _log_scripts_path_map(fusion_obj):
 
 mflow_dir = _find_mflow()
 if mflow_dir is None:
-    _fallback_log("MFlow not found — mflow_path.txt and all platform default "
+    _fallback_log("1nertia not found — 1nertia_path.txt and all platform default "
                    "candidates missing or lacking main.py. See lines above for "
                    "exactly what was checked.")
-    print("[MFlow] ERROR: MFlow not found. Run install.py first.")
-    print("        Or place mflow_path.txt next to this script with the install path.")
+    print("[1nertia] ERROR: 1nertia not found. Run install.py first.")
+    print("        Or place 1nertia_path.txt next to this script with the install path.")
 else:
-    _fallback_log(f"MFlow found at: {mflow_dir} — proceeding to import main")
+    _fallback_log(f"1nertia found at: {mflow_dir} — proceeding to import main")
     if mflow_dir not in sys.path:
         sys.path.insert(0, mflow_dir)
     try:
@@ -114,10 +114,10 @@ else:
     except NameError:
         _fallback_log("'app' not found in context — script was not run from "
                        "Scripts > Comp (Fusion page).")
-        print("[MFlow] ERROR: 'app' not found in context.")
-        print("        Run MFlow_Free from Scripts > Comp (Fusion page), not from terminal.")
+        print("[1nertia] ERROR: 'app' not found in context.")
+        print("        Run 1nertia_Free from Scripts > Comp (Fusion page), not from terminal.")
     except Exception as e:
         import traceback
         _fallback_log(f"Fatal error during Free launch: {e}\n{traceback.format_exc()}")
-        print(f"[MFlow] Error: {e}")
+        print(f"[1nertia] Error: {e}")
         traceback.print_exc()

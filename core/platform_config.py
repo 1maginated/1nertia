@@ -1,4 +1,4 @@
-import os, sys, platform
+import json, os, sys, platform
 
 _PLAT  = platform.system()
 _FROZEN = getattr(sys, "frozen", False)
@@ -41,6 +41,38 @@ def win_subprocess_kwargs() -> dict:
         return {}
 
 
+def _import_mflow_data(old: str, new: str) -> None:
+    """First run: copy settings, presets and themes from MFlow, if it is there.
+    MFlow keeps its own files, so both can stay installed."""
+    if not os.path.isdir(old) or os.path.exists(os.path.join(new, "settings.json")) \
+            or os.path.exists(os.path.join(new, "profiles.json")):
+        return
+    import shutil
+    # Only the user's data. The same folder can also hold MFlow's program files.
+    for name in ("settings.json", "profiles.json", "profiles", "themes"):
+        src, dst = os.path.join(old, name), os.path.join(new, name)
+        try:
+            if os.path.isdir(src):
+                shutil.copytree(src, dst, dirs_exist_ok=True)
+            elif os.path.isfile(src):
+                shutil.copy2(src, dst)
+        except OSError:
+            pass
+    # MFlow saves its default colours with every settings change. Without a
+    # theme picked they are not the user's choice, so don't carry them over.
+    path = os.path.join(new, "settings.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            settings = json.load(f)
+        if not settings.get("theme"):
+            for key in ("mode_colors", "interface_colors", "grid_colors"):
+                settings.pop(key, None)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(settings, f, indent=2)
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
 def app_data_dir() -> str:
     if _PLAT == "Windows":
         base = os.environ.get("APPDATA", os.path.expanduser("~"))
@@ -48,22 +80,9 @@ def app_data_dir() -> str:
         base = os.path.expanduser("~/Library/Application Support")
     else:
         base = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
-    p = os.path.join(base, "MFlow")
+    p = os.path.join(base, "1nertia")
     os.makedirs(p, exist_ok=True)
-    # Migrate data from old FusionFlow directory if it exists and MFlow is empty
-    old = os.path.join(base, "FusionFlow")
-    if os.path.isdir(old) and not any(
-        f.endswith((".json",)) for f in os.listdir(p)
-    ):
-        import shutil
-        for fname in os.listdir(old):
-            src = os.path.join(old, fname)
-            dst = os.path.join(p, fname)
-            if not os.path.exists(dst):
-                try:
-                    shutil.copy2(src, dst)
-                except Exception:
-                    pass
+    _import_mflow_data(os.path.join(base, "MFlow"), p)
     return p
 
 def settings_file()       -> str: return os.path.join(app_data_dir(), "settings.json")
@@ -79,7 +98,7 @@ def themes_dir()          -> str:
     return p
 
 def bundled_themes_dir() -> str:
-    """themes/ folder inside the MFlow install directory (next to main.py).
+    """themes/ folder inside the 1nertia install directory (next to main.py).
     Frozen case uses sys._MEIPASS, not the exe's own folder: since
     PyInstaller 6.0, onedir builds place bundled data inside an _internal/
     subfolder rather than flat next to the exe, and _MEIPASS always points
@@ -90,7 +109,7 @@ def bundled_themes_dir() -> str:
     return os.path.join(base, "themes")
 
 def language_dir() -> str:
-    """language/ folder inside the MFlow install directory (next to main.py).
+    """language/ folder inside the 1nertia install directory (next to main.py).
     See bundled_themes_dir() for why frozen mode uses sys._MEIPASS."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)) if _FROZEN else \
            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +117,7 @@ def language_dir() -> str:
     os.makedirs(p, exist_ok=True)
     return p
 def builtin_presets_dir() -> str:
-    """presets/ folder inside the MFlow install directory (next to main.py).
+    """presets/ folder inside the 1nertia install directory (next to main.py).
     See bundled_themes_dir() for why frozen mode uses sys._MEIPASS."""
     base = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable)) if _FROZEN else \
            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -1,6 +1,6 @@
 """
-MFlow bridge - Free version.
-Place as MFlow.py in:
+1nertia bridge - Free version.
+Place as 1nertia.py in:
   %APPDATA%/Blackmagic Design/DaVinci Resolve/Support/Fusion/Scripts/Utility/
 
 Resolve injects 'fusion' and 'comp' globals automatically when run from
@@ -12,11 +12,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _find_mflow():
-    """Locate MFlow install dir - checks multiple locations."""
+    """Locate 1nertia install dir - checks multiple locations."""
     PLAT = platform.system()
 
-    # 1. mflow_path.txt next to this script
-    txt = os.path.join(HERE, "mflow_path.txt")
+    # 1. 1nertia_path.txt next to this script
+    txt = os.path.join(HERE, "1nertia_path.txt")
     if os.path.isfile(txt):
         p = open(txt, encoding="utf-8").read().strip()
         if os.path.isfile(os.path.join(p, "main.py")):
@@ -28,13 +28,13 @@ def _find_mflow():
             os.environ.get("USERPROFILE", os.path.expanduser("~")),
             "AppData", "Local"
         )
-        candidates = [os.path.join(base, "MFlow")]
+        candidates = [os.path.join(base, "1nertia")]
     elif PLAT == "Darwin":
-        candidates = [os.path.expanduser("~/Library/Application Support/MFlow")]
+        candidates = [os.path.expanduser("~/Library/Application Support/1nertia")]
     else:
         candidates = [
-            os.path.expanduser("~/.local/share/MFlow"),
-            "/opt/MFlow",
+            os.path.expanduser("~/.local/share/1nertia"),
+            "/opt/1nertia",
         ]
 
     for c in candidates:
@@ -49,9 +49,9 @@ def _find_mflow():
 
 
 def _find_python():
-    """Find python_path.txt or fall back to sys.executable."""
+    """Find 1nertia_python.txt or fall back to sys.executable."""
     for loc in [HERE]:
-        txt = os.path.join(loc, "python_path.txt")
+        txt = os.path.join(loc, "1nertia_python.txt")
         if os.path.isfile(txt):
             p = open(txt, encoding="utf-8").read().strip()
             if os.path.isfile(p):
@@ -81,8 +81,8 @@ def run():
 
     if mflow is None:
         msg = (
-            "[MFlow] Cannot find MFlow installation.\n"
-            "Run install.py first, or place mflow_path.txt next to this script."
+            "[1nertia] Cannot find 1nertia installation.\n"
+            "Run install.py first, or place 1nertia_path.txt next to this script."
         )
         print(msg)
         return
@@ -95,7 +95,7 @@ def run():
         from PySide6.QtWidgets import QApplication
         from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa
         app = QApplication.instance() or QApplication(sys.argv)
-        app.setApplicationName("MFlow")
+        app.setApplicationName("1nertia")
         from main import MFlowWindow
         win = MFlowWindow(comp=comp)
         win.show()
@@ -107,7 +107,7 @@ def run():
     # Launch as separate process using system Python
     import subprocess
     main_py = os.path.join(mflow, "main.py")
-    print(f"[MFlow] Launching: {python} {main_py}")
+    print(f"[1nertia] Launching: {python} {main_py}")
 
     if platform.system() == "Windows":
         # NOTE: this used to pass creationflags=DETACHED_PROCESS (0x8) alone.
@@ -147,16 +147,16 @@ def run():
                              close_fds=True, **win_kwargs)
             return
         except Exception as e:
-            print(f"[MFlow] Popen failed: {e}")
+            print(f"[1nertia] Popen failed: {e}")
     else:
         try:
             subprocess.Popen([python, main_py], cwd=mflow,
                              start_new_session=True)
             return
         except Exception as e:
-            print(f"[MFlow] Popen failed: {e}")
+            print(f"[1nertia] Popen failed: {e}")
 
-    print("[MFlow] Could not start. Run install.py first.")
+    print("[1nertia] Could not start. Run install.py first.")
 
 
 run()

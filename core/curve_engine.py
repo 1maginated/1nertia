@@ -738,7 +738,7 @@ def _delete_keyframes(spline, times, attempts: int = 3, delay: float = 0.02) -> 
 
     before = get_kf() if callable(get_kf) else None
     before_keys = sorted(before.keys()) if isinstance(before, dict) else before
-    log.info(f"[MFlow] _delete_keyframes: target={times} "
+    log.info(f"[1nertia] _delete_keyframes: target={times} "
               f"has_DeleteKeyFrames={callable(del_tbl)} has_DeleteKeyFrame={callable(del_one)} "
               f"before={before_keys}")
 
@@ -750,15 +750,15 @@ def _delete_keyframes(spline, times, attempts: int = 3, delay: float = 0.02) -> 
                 try:
                     del_tbl(t)
                 except Exception as e:
-                    log.info(f"[MFlow] _delete_keyframes: attempt {attempt} DeleteKeyFrames({t}) raised {e!r}")
+                    log.info(f"[1nertia] _delete_keyframes: attempt {attempt} DeleteKeyFrames({t}) raised {e!r}")
             _settle(spline, delay)
             fresh = get_kf() if callable(get_kf) else None
             fresh_keys = sorted(fresh.keys()) if isinstance(fresh, dict) else fresh
             still = _still_present(fresh)
-            log.info(f"[MFlow] _delete_keyframes: attempt {attempt} DeleteKeyFrames(scalar) loop done, "
+            log.info(f"[1nertia] _delete_keyframes: attempt {attempt} DeleteKeyFrames(scalar) loop done, "
                       f"after={fresh_keys} still_present={still}")
             if not still:
-                log.info("[MFlow] _delete_keyframes: SUCCESS via DeleteKeyFrames(scalar) loop")
+                log.info("[1nertia] _delete_keyframes: SUCCESS via DeleteKeyFrames(scalar) loop")
                 return True
             # Fallbacks: batch forms, in case this node/spline type differs.
             for args in (({t: True for t in times},), (list(times),)):
@@ -766,39 +766,39 @@ def _delete_keyframes(spline, times, attempts: int = 3, delay: float = 0.02) -> 
                 try:
                     del_tbl(*args)
                 except Exception as e:
-                    log.info(f"[MFlow] _delete_keyframes: attempt {attempt} {sig} raised {e!r}")
+                    log.info(f"[1nertia] _delete_keyframes: attempt {attempt} {sig} raised {e!r}")
                     continue
                 _settle(spline, delay)
                 fresh = get_kf() if callable(get_kf) else None
                 fresh_keys = sorted(fresh.keys()) if isinstance(fresh, dict) else fresh
                 still = _still_present(fresh)
-                log.info(f"[MFlow] _delete_keyframes: attempt {attempt} {sig} did not raise, "
+                log.info(f"[1nertia] _delete_keyframes: attempt {attempt} {sig} did not raise, "
                           f"after={fresh_keys} still_present={still}")
                 if not still:
-                    log.info(f"[MFlow] _delete_keyframes: SUCCESS via {sig}")
+                    log.info(f"[1nertia] _delete_keyframes: SUCCESS via {sig}")
                     return True
         if callable(del_one):
             for t in times:
                 try:
                     del_one(t)
                 except Exception as e:
-                    log.info(f"[MFlow] _delete_keyframes: attempt {attempt} DeleteKeyFrame({t}) raised {e!r}")
+                    log.info(f"[1nertia] _delete_keyframes: attempt {attempt} DeleteKeyFrame({t}) raised {e!r}")
             _settle(spline, delay)
             fresh = get_kf() if callable(get_kf) else None
             fresh_keys = sorted(fresh.keys()) if isinstance(fresh, dict) else fresh
             still = _still_present(fresh)
-            log.info(f"[MFlow] _delete_keyframes: attempt {attempt} DeleteKeyFrame loop done, "
+            log.info(f"[1nertia] _delete_keyframes: attempt {attempt} DeleteKeyFrame loop done, "
                       f"after={fresh_keys} still_present={still}")
             if not still:
-                log.info("[MFlow] _delete_keyframes: SUCCESS via DeleteKeyFrame loop")
+                log.info("[1nertia] _delete_keyframes: SUCCESS via DeleteKeyFrame loop")
                 return True
         if attempt < attempts - 1:
             _settle(spline, delay)
 
     if not callable(del_tbl) and not callable(del_one):
-        log.warning("[MFlow] _delete_keyframes: no DeleteKeyFrames/DeleteKeyFrame on object")
+        log.warning("[1nertia] _delete_keyframes: no DeleteKeyFrames/DeleteKeyFrame on object")
     else:
-        log.warning(f"[MFlow] _delete_keyframes: could not confirm removal of {times}")
+        log.warning(f"[1nertia] _delete_keyframes: could not confirm removal of {times}")
     return False
 
 
@@ -890,21 +890,21 @@ def apply_bezier(spline, h1: list, h2: list, kf_from: int = 1, kf_to: int = 0) -
     """
     get_kf = getattr(spline, "GetKeyFrames", None)
     if not callable(get_kf):
-        log.warning("[MFlow] apply_bezier: no GetKeyFrames on object")
+        log.warning("[1nertia] apply_bezier: no GetKeyFrames on object")
         return False
     try:
         sd = get_kf()
     except Exception as e:
-        log.warning(f"[MFlow] apply_bezier: GetKeyFrames failed: {e}")
+        log.warning(f"[1nertia] apply_bezier: GetKeyFrames failed: {e}")
         return False
 
     if not isinstance(sd, dict) or len(sd) < 2:
-        log.warning(f"[MFlow] apply_bezier: < 2 keyframes")
+        log.warning(f"[1nertia] apply_bezier: < 2 keyframes")
         return False
 
     all_times = _numeric_times(sd)
     if len(all_times) < 2:
-        log.warning(f"[MFlow] apply_bezier: < 2 numeric keyframes (non-numeric keys ignored)")
+        log.warning(f"[1nertia] apply_bezier: < 2 numeric keyframes (non-numeric keys ignored)")
         return False
     n = len(all_times)
     i0 = max(0, kf_from - 1)
@@ -932,7 +932,7 @@ def apply_bezier(spline, h1: list, h2: list, kf_from: int = 1, kf_to: int = 0) -
         ta, tb = float(ka), float(kb)
         dt = tb - ta
         if abs(dt) < 1e-12:
-            log.warning(f"[MFlow] apply_bezier: zero-duration seg [{seg_i+1}→{seg_i+2}] skipped")
+            log.warning(f"[1nertia] apply_bezier: zero-duration seg [{seg_i+1}→{seg_i+2}] skipped")
             continue
 
         # ── Point2D ──
@@ -942,7 +942,7 @@ def apply_bezier(spline, h1: list, h2: list, kf_from: int = 1, kf_to: int = 0) -
             dv = dx if abs(dx) >= abs(dy) else dy
             tbl[ka]["RH"] = {1: h1[0]*dt,         2: h1[1]*dv}
             tbl[kb]["LH"] = {1: (h2[0]-1.0)*dt,   2: (h2[1]-1.0)*dv}
-            log.info(f"[MFlow] apply_bezier: Point2D seg [{seg_i+1}→{seg_i+2}] t={ta:.1f}→{tb:.1f}"
+            log.info(f"[1nertia] apply_bezier: Point2D seg [{seg_i+1}→{seg_i+2}] t={ta:.1f}→{tb:.1f}"
                   f"  RH_off={h1[0]*dt:.2f}  LH_off={(h2[0]-1.0)*dt:.2f}")
             any_ok = True
             continue
@@ -950,14 +950,14 @@ def apply_bezier(spline, h1: list, h2: list, kf_from: int = 1, kf_to: int = 0) -
         # ── Scalar ──
         v0 = _kf_scalar(ea); v1 = _kf_scalar(eb)
         if v0 is None or v1 is None:
-            log.warning(f"[MFlow] apply_bezier: cannot read scalar on '{name}' seg [{seg_i+1}→{seg_i+2}]")
+            log.warning(f"[1nertia] apply_bezier: cannot read scalar on '{name}' seg [{seg_i+1}→{seg_i+2}]")
             continue
         dv = v1 - v0
         rh_off = h1[0]*dt
         lh_off = (h2[0]-1.0)*dt
         tbl[ka]["RH"] = {1: rh_off, 2: h1[1]*dv}
         tbl[kb]["LH"] = {1: lh_off, 2: (h2[1]-1.0)*dv}
-        log.info(f"[MFlow] apply_bezier: scalar seg [{seg_i+1}→{seg_i+2}] '{name}'"
+        log.info(f"[1nertia] apply_bezier: scalar seg [{seg_i+1}→{seg_i+2}] '{name}'"
               f"  t={ta:.1f}→{tb:.1f}  v={v0:.3f}→{v1:.3f}"
               f"  RH_off={rh_off:.2f}  LH_off={lh_off:.2f}")
         any_ok = True
@@ -966,7 +966,7 @@ def apply_bezier(spline, h1: list, h2: list, kf_from: int = 1, kf_to: int = 0) -
         return False
 
     ok = _call_set_kf(spline, tbl)
-    (log.info if ok else log.warning)(f"[MFlow] apply_bezier: SetKeyFrames {'OK' if ok else 'FAILED'} on '{name}'"
+    (log.info if ok else log.warning)(f"[1nertia] apply_bezier: SetKeyFrames {'OK' if ok else 'FAILED'} on '{name}'"
           f" range=[{i0+1}→{i1+1}] segs={i1-i0}")
     return ok
 
@@ -1069,7 +1069,7 @@ def apply_baked(spline, frames, kf_from: int = 1, kf_to: int = 0,
         return False
 
     except Exception as e:
-        log.warning(f"[MFlow] apply_baked exception: {e}")
+        log.warning(f"[1nertia] apply_baked exception: {e}")
         return False
 
 
@@ -1158,40 +1158,40 @@ def apply_steps_kf(spline, t0, v0, t1, v1, n_steps=8, from_start=False) -> bool:
         new_kf[seg_start] = level_v
         new_kf[seg_end - eps] = level_v
     new_kf[t1] = v1
-    log.info(f"[MFlow] apply_steps_kf: n_steps={n_steps} from_start={from_start}"
+    log.info(f"[1nertia] apply_steps_kf: n_steps={n_steps} from_start={from_start}"
           f"  t={t0:.1f}→{t1:.1f}  v={v0:.3f}→{v1:.3f}  eps={eps:.4f}  kf_count={len(new_kf)}")
     try:
         spline.SetKeyFrames(new_kf)
-        log.info(f"[MFlow] apply_steps_kf: SetKeyFrames OK — {len(new_kf)} keyframes written")
+        log.info(f"[1nertia] apply_steps_kf: SetKeyFrames OK — {len(new_kf)} keyframes written")
         return True
     except Exception as e:
-        log.warning("[MFlow] apply_steps_kf: SetKeyFrames FAILED: %s", e)
+        log.warning("[1nertia] apply_steps_kf: SetKeyFrames FAILED: %s", e)
         return False
 
 
 def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 1, kf_to: int = 0) -> bool:
     """Insert overframe keyframes and apply per-segment bezier handles."""
 
-    log.info(f"[MFlow] apply_overframe: called with {len(of_points)} points, kf_from={kf_from}, kf_to={kf_to}")
+    log.info(f"[1nertia] apply_overframe: called with {len(of_points)} points, kf_from={kf_from}, kf_to={kf_to}")
 
     # ── 1. Read existing keyframe structure ───────────────────────────────
     get_kf_fn = getattr(spline, "GetKeyFrames", None)
     if not callable(get_kf_fn):
-        log.warning("[MFlow] apply_overframe: no GetKeyFrames on object")
+        log.warning("[1nertia] apply_overframe: no GetKeyFrames on object")
         return False
     try:
         sd = get_kf_fn()
     except Exception as e:
-        log.warning(f"[MFlow] apply_overframe: GetKeyFrames failed: {e}")
+        log.warning(f"[1nertia] apply_overframe: GetKeyFrames failed: {e}")
         return False
     if not isinstance(sd, dict) or len(sd) < 2:
-        log.warning(f"[MFlow] apply_overframe: need ≥2 keyframes, got {len(sd) if isinstance(sd, dict) else 0}")
+        log.warning(f"[1nertia] apply_overframe: need ≥2 keyframes, got {len(sd) if isinstance(sd, dict) else 0}")
         return False
 
     all_times = _numeric_times(sd)
     n = len(all_times)
     if n < 2:
-        log.warning(f"[MFlow] apply_overframe: < 2 numeric keyframes")
+        log.warning(f"[1nertia] apply_overframe: < 2 numeric keyframes")
         return False
     i0 = max(0, kf_from - 1)
     i1 = (n - 1) if kf_to == 0 else min(n - 1, kf_to - 1)
@@ -1200,18 +1200,18 @@ def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 
     t0, t1 = float(k0), float(k1)
     dt = t1 - t0
     if abs(dt) < 1e-12:
-        log.warning("[MFlow] apply_overframe: zero-duration range")
+        log.warning("[1nertia] apply_overframe: zero-duration range")
         return False
 
     e0, e1 = sd[k0], sd[k1]
     v0 = _kf_scalar(e0)
     v1 = _kf_scalar(e1)
     if v0 is None or v1 is None:
-        log.warning("[MFlow] apply_overframe: cannot read scalar keyframe values")
+        log.warning("[1nertia] apply_overframe: cannot read scalar keyframe values")
         return False
     dv   = v1 - v0
     name = getattr(spline, "Name", "?")
-    log.info(f"[MFlow] apply_overframe: '{name}'  t={t0:.0f}→{t1:.0f}  "
+    log.info(f"[1nertia] apply_overframe: '{name}'  t={t0:.0f}→{t1:.0f}  "
           f"v={v0:.4f}→{v1:.4f}  okf_pts={len(of_points)}")
 
     def dn_t(tn): return t0 + tn * dt
@@ -1238,7 +1238,7 @@ def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 
         except (TypeError, ValueError):
             pass
     if stale_times and not _delete_keyframes(spline, stale_times):
-        log.warning(f"[MFlow] apply_overframe: failed to delete stale points {stale_times}")
+        log.warning(f"[1nertia] apply_overframe: failed to delete stale points {stale_times}")
 
     skipped = 0
     for p in of_points:
@@ -1247,14 +1247,14 @@ def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 
         ft_k = int(round(ft))
         # Skip points that would collapse onto an existing endpoint
         if ft_k == end0 or ft_k == end1:
-            log.warning(f"[MFlow] apply_overframe: skip OKF point t={p.t:.3f} "
+            log.warning(f"[1nertia] apply_overframe: skip OKF point t={p.t:.3f} "
                   f"— frame {ft_k} collides with endpoint")
             skipped += 1
             continue
         tbl[ft_k] = {1: float(fv)}   # {1: value} is the Fusion scalar kf format
 
     ok = _call_set_kf(spline, tbl)
-    (log.info if ok else log.warning)(f"[MFlow] apply_overframe: SetKeyFrames {'OK' if ok else 'FAILED'}"
+    (log.info if ok else log.warning)(f"[1nertia] apply_overframe: SetKeyFrames {'OK' if ok else 'FAILED'}"
           f"  skipped={skipped}/{len(of_points)}")
     if not ok:
         return False
@@ -1293,7 +1293,7 @@ def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 
             if wrote:
                 handles_ok += 1
             else:
-                log.warning(f"[MFlow] apply_overframe: RH handle FAILED at frame {ft0s:.1f}")
+                log.warning(f"[1nertia] apply_overframe: RH handle FAILED at frame {ft0s:.1f}")
         if lh:
             handles_expected += 1
             # h2 (last segment's LH) is likewise in full-curve space.
@@ -1307,9 +1307,9 @@ def apply_overframe(spline, h1: list, h2: list, of_points: list, kf_from: int = 
             if wrote:
                 handles_ok += 1
             else:
-                log.warning(f"[MFlow] apply_overframe: LH handle FAILED at frame {ft1s:.1f}")
+                log.warning(f"[1nertia] apply_overframe: LH handle FAILED at frame {ft1s:.1f}")
 
-    log.info(f"[MFlow] apply_overframe: handles {handles_ok}/{handles_expected}  → DONE")
+    log.info(f"[1nertia] apply_overframe: handles {handles_ok}/{handles_expected}  → DONE")
     return True
 
 
@@ -1364,7 +1364,7 @@ def bake_labs_slot(mode_name, t0, v0, t1, v1, fps, params=None):
     try:
         return fn(t0, v0, t1, v1, fps, params or {})
     except Exception as e:
-        log.warning("[MFlow] bake_labs_slot: '%s' raised: %s", mode_name, e)
+        log.warning("[1nertia] bake_labs_slot: '%s' raised: %s", mode_name, e)
         return []
 
 
@@ -1510,7 +1510,7 @@ def bake_labs_segment(segment, t0, v0, t1, v1, fps, anchor_end=True):
             return []
         return bake_labs_slot(mode_name, t0, v0, t1, v1, fps, segment.get("params", {}))
     except Exception as e:
-        log.warning("[MFlow] bake_labs_segment: kind='%s' raised: %s", kind, e)
+        log.warning("[1nertia] bake_labs_segment: kind='%s' raised: %s", kind, e)
         return []
 
 

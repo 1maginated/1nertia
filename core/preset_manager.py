@@ -2,10 +2,10 @@
 Preset storage.
 
 Layout (current, v2):
-    %APPDATA%\\MFlow\\profiles.json          <- lightweight index only:
+    %APPDATA%\\1nertia\\profiles.json          <- lightweight index only:
                                                  {"version": 2, "active": <name>,
                                                   "profiles": [<name>, ...]}
-    %APPDATA%\\MFlow\\profiles\\<profile>\\<mode>.json
+    %APPDATA%\\1nertia\\profiles\\<profile>\\<mode>.json
                                               <- list of presets for that one
                                                  profile+mode pair, e.g.
                                                  profiles\\Default\\easing.json
@@ -251,7 +251,13 @@ def load_mode_presets(profile, library):
 
 
 def save_mode_presets(profile, library, presets):
-    return _wj(_mode_file(profile, library), presets)
+    path = _mode_file(profile, library)
+    if os.path.exists(path) and _rj(path) is None:
+        # A damaged file reads as "no presets". Keep a copy, or this save
+        # would replace whatever could still be recovered from it.
+        try: shutil.copy2(path, path + ".damaged")
+        except OSError as e: log.warning("[Preset] Could not back up %s: %s", path, e)
+    return _wj(path, presets)
 
 
 def active_presets(state, library=None):
@@ -305,6 +311,30 @@ def delete_preset(state, idx, library):
         save_mode_presets(active, library, presets)
         return state, True
     return state, False
+
+
+def rename_preset(state, idx, library, name):
+    """Rename in place. Returns "ok", "taken" or "missing"."""
+    name = str(name).strip()
+    active = state.get("active", "Default")
+    presets = load_mode_presets(active, library)
+    if not name or not 0 <= idx < len(presets):
+        return "missing"
+    if any(i != idx and p.get("name") == name for i, p in enumerate(presets)):
+        return "taken"
+    presets[idx]["name"] = name
+    return "ok" if save_mode_presets(active, library, presets) else "missing"
+
+
+def insert_preset(state, preset, idx):
+    """Put a deleted preset back at its old position."""
+    lib = preset.get("library", "easing")
+    active = state.get("active", "Default")
+    presets = load_mode_presets(active, lib)
+    if any(p.get("name") == preset.get("name") for p in presets):
+        return False
+    presets.insert(max(0, min(idx, len(presets))), preset)
+    return save_mode_presets(active, lib, presets)
 
 
 def reorder_presets(state, library, presets):

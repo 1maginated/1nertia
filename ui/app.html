@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
-<title>MFlow</title>
+<title>1nertia</title>
 <style>
 @font-face{font-family:'Monaspace';src:url('Monaspace_Neon_Var.woff2') format('woff2');font-weight:100 900;font-style:normal}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --base:#121217;--surface:#191724;--overlay:#1f1d2e;
-  --muted:#6e6a86;--text:#e0def4;
+  --base:#0a0a0b;--surface:#101011;--overlay:#17171a;
+  --muted:#8b8b92;--text:#f4f4f5;
   --subtle:color-mix(in srgb, var(--muted) 65%, var(--text));
-  --love:#eb6f92;--gold:#f6c177;--rose:#ebbcba;
-  --foam:#9ccfd8;--iris:#c4a7e7;
-  --border:#26233a;--hl-low:#28253d;--hl-med:#3a3750;--hl-high:#524f67;
-  --accent:#9ccfd8;--r:3px;
+  --love:#ffc04d;--gold:#ffc04d;--rose:#d8d8dc;
+  --foam:#b9b9bf;--iris:#b9b9bf;
+  --border:#26262a;--hl-low:#1d1d21;--hl-med:#3a3a40;--hl-high:#55555d;
+  --accent:#f4f4f5;--r:3px;
   color-scheme:dark; /* tells Chromium/QWebEngine to use dark mode for all native elements */
 }
 html,body{width:100%;height:100%;
   /* Literal fallback — rendered immediately before CSS vars resolve, prevents white flash */
-  background:#121217;background:var(--base);
+  background:#0a0a0b;background:var(--base);
   color:var(--text);
   font-family:'Monaspace','JetBrains Mono','Courier New',monospace;font-size:12px;overflow:hidden;user-select:none}
 ::-webkit-scrollbar{width:4px;height:4px}
@@ -246,7 +246,7 @@ body.compact #version{display:none!important}
   font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--muted);transition:color .14s,background .14s,padding-left .12s}
 .dd-item:hover{color:var(--accent);background:var(--hl-low);padding-left:14px}
 .dd-item.active{color:var(--accent)}
-#zoom-hint{display:none;position:absolute;bottom:6px;left:6px;font-size:10px;
+#zoom-hint{display:none;position:absolute;top:6px;left:6px;font-size:10px;
   color:var(--muted);background:var(--overlay);border:1px solid var(--border);
   border-radius:var(--r);padding:2px 7px;pointer-events:none}
 #ctx-menu{display:none;position:fixed;z-index:500;background:var(--overlay);
@@ -352,7 +352,7 @@ body.compact #version{display:none!important}
 /* ── Bottom bar ── */
 #bottom-bar{display:flex;align-items:center;gap:6px;height:42px;flex-shrink:0;
   background:var(--base);border-top:1px solid var(--border);padding:0 10px}
-#status-msg{font-size:10px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status-msg{font-size:10px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:pre}
 #btn-aall{font-size:10px;font-weight:700;letter-spacing:.3px;padding:6px 14px;border:1.5px solid var(--accent);
   border-radius:var(--r);background:transparent;color:var(--accent);cursor:pointer;font-family:inherit;transition:background .18s,transform .15s cubic-bezier(.2,.8,.4,1),box-shadow .18s}
 #btn-aall:hover{background:var(--hl-low);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent),transparent 75%)}
@@ -537,6 +537,12 @@ body.stagger-active .scan-stagger-ord{display:inline-block}
 .s-header-close:hover{border-color:var(--accent);color:var(--accent)}
 .s-section{padding:13px 18px;border-bottom:1px solid var(--border)}
 .s-section-last{border-bottom:none}
+.about-line{font-size:11px;line-height:1.6;color:var(--text)}
+.about-dim{color:var(--muted);margin-top:2px}
+.about-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.about-link{background:none;border:none;padding:0;font:inherit;font-size:11px;color:var(--text);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hl-high)}
+.about-link:hover,.about-link:focus-visible{color:var(--accent);text-decoration-color:var(--accent)}
 .s-section-label{font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--accent);
   text-transform:uppercase;margin-bottom:10px;opacity:.8}
 .s-muted-val{color:var(--muted);font-weight:400}
@@ -894,6 +900,77 @@ kbd {
 #preset-opts-menu.open{display:block;animation:menuIn .17s cubic-bezier(.2,.8,.4,1) both}
 #preset-opts-menu .ctx-item{padding:5px 12px;font-size:11px;cursor:pointer;color:var(--text)}
 #preset-opts-menu .ctx-item:hover{background:var(--hl-low);color:var(--accent);border-left-color:var(--accent)}
+
+/* ── The 1nertia look ─────────────────────────────────────────────────────────
+   White on black, and red for what moves: the curve and the button that sends
+   it to Resolve. Three strengths, so the eye always lands on Apply first:
+     1 lit red       the curve, Apply                (the only two that glow)
+     2 solid red     the yes-button of a dialog      (no glow)
+     3 dark red      Apply selected, Auto when on    (no glow)
+   Everything else stays monochrome. Problems are amber, never red.
+   Themes that bring their own colors don't get this block. */
+#timing{flex-shrink:0;padding-top:0}
+#timing-head{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);height:20px}
+#timing-head button{width:16px;height:16px;border:none;background:none;color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer;border-radius:2px}
+#timing-head button:hover{color:var(--text);background:var(--hl-low)}
+#timing-n{min-width:58px;text-align:center}
+#timing-cv{display:block;width:100%;height:22px}
+#curve-wrap{flex-direction:column}
+#preset-empty{font-size:11px;line-height:1.6;color:var(--muted);padding:4px 12px}
+#btn-undo-del{font:inherit;font-size:10px;font-weight:700;padding:4px 9px;border-radius:var(--r);cursor:pointer;order:1;
+  border:1px solid var(--hl-high);background:var(--overlay);color:var(--text)}
+#btn-undo-del:hover{border-color:var(--text)}
+button:focus-visible,.pcard:focus-visible{outline:1.5px solid var(--text);outline-offset:1px}
+
+html.inertia{--red:#ff2b3d;--red-hot:#ff4a58;--red-solid:#c61c2d;--red-dark:#1f0a0d;--red-line:#7d1b27;--red-ink:#ff8d97}
+html.inertia #appname{font-style:italic;letter-spacing:0;font-size:16px;padding-left:7px}
+html.inertia #nm{color:var(--red);text-shadow:-3px 0 rgba(255,43,61,.38),-6px 0 rgba(255,43,61,.16)}
+html.inertia .badge{display:none}
+html.inertia .mode-btn,html.inertia .lib-pill{border-color:transparent}
+html.inertia .mode-btn:hover:not(.active){color:var(--text);border-color:var(--border);background:var(--overlay);transform:none}
+html.inertia .mode-btn.active,html.inertia .lib-pill.active,html.inertia .tog.on,html.inertia .spill.active{
+  background:var(--accent);border-color:var(--accent);color:var(--base)}
+html.inertia .icon-btn{color:var(--subtle);border-color:var(--border)}
+html.inertia .icon-btn:hover,html.inertia .icon-btn.active{color:var(--text);border-color:var(--hl-high);box-shadow:none}
+html.inertia #btn-compact.on{box-shadow:none}
+html.inertia .pcard{background:var(--base)}
+html.inertia .pcard.sel{border-width:1px;box-shadow:inset 0 0 0 1px var(--accent);background:var(--overlay)}
+html.inertia .pcard:hover{transform:none;box-shadow:none}
+html.inertia .card-sep{background:transparent}
+html.inertia .cp-sl::-webkit-slider-thumb{width:9px}
+html.inertia #cp-body .cp-lbl{color:var(--muted)}
+html.inertia #cp-body .cp-val{color:var(--text)}
+html.inertia .sm-btn{color:var(--subtle)}
+html.inertia .hdr-x{color:var(--muted)}
+html.inertia .drag-divider:hover,html.inertia .drag-divider.dragging{background:var(--hl-high)}
+html.inertia #stagger-widget{border-width:1px}
+
+/* 1: lit */
+html.inertia #btn-apply,html.inertia .dab-apply{
+  background:linear-gradient(180deg,var(--red-hot),var(--red));border:none;color:#120204;padding:8px 20px;opacity:1;
+  box-shadow:0 0 16px rgba(255,43,61,.42),0 0 3px rgba(255,43,61,.6),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:box-shadow .18s,filter .18s,transform .1s}
+html.inertia #btn-apply:hover,html.inertia .dab-apply:hover{filter:brightness(1.08);
+  box-shadow:0 0 24px rgba(255,43,61,.62),0 0 5px rgba(255,43,61,.8),inset 0 1px 0 rgba(255,255,255,.34)}
+html.inertia #btn-apply.landed{animation:landed .52s ease-out}
+@keyframes landed{0%{box-shadow:0 0 40px rgba(255,43,61,.95),0 0 10px rgba(255,120,130,1)}}
+/* 2: solid */
+html.inertia #btn-wlc-ok,html.inertia .dlg-btn.primary,html.inertia .s-btn.primary{
+  background:var(--red-solid);border:1px solid var(--red-solid);color:#fff}
+html.inertia #btn-wlc-ok:hover,html.inertia .dlg-btn.primary:hover,html.inertia .s-btn.primary:hover{background:#dc2738;border-color:#dc2738;color:#fff;opacity:1}
+/* 3: dark */
+html.inertia #btn-aall{border:1px solid var(--red-line);background:var(--red-dark);color:var(--red-ink)}
+html.inertia #btn-aall:hover:not(:disabled){border-color:var(--red);color:#ffc3c8;background:#2b0d12;box-shadow:none}
+html.inertia #btn-aall:disabled{border-color:var(--border);background:transparent;color:var(--muted);opacity:1!important;cursor:default}
+html.inertia #btn-scan{color:var(--text);border-color:var(--hl-med)}
+html.inertia #btn-scan svg{color:var(--red)}
+html.inertia #btn-scan:hover{border-color:var(--hl-high)}
+html.inertia #btn-scan.scanning{border-color:var(--red-line);color:var(--red-ink);background:var(--red-dark)}
+html.inertia #scan-progress-fill{background:var(--red)}
+html.inertia #aa-sw.on{background:var(--red-solid);border-color:var(--red-solid)}
+html.inertia #aa-sw.on::after{background:#fff}
+html.inertia #wlc-panel{border-top-color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -912,6 +989,7 @@ kbd {
 // already looks right instead of flashing the wrong theme for a moment.
 try {
   var _boot = window.__MFLOW_BOOT_THEME__;
+  document.documentElement.classList.toggle('inertia', !(_boot && _boot.colors));
   if (_boot && _boot.colors) {
     Object.keys(_boot.colors).forEach(function(k) {
       if (k === 'subtle') return; // derived via color-mix() — never override directly
@@ -926,9 +1004,9 @@ try {
 
 <!-- ═══════════════════ TITLEBAR ═══════════════════ -->
 <div id="titlebar">
-  <span id="appname"><span id="nm">M</span><span id="nf">Flow</span></span>
+  <span id="appname"><span id="nm">1</span><span id="nf">nertia</span></span>
   <span class="badge" id="badge-fluid" data-i18n="badge.fluid">FLUID</span>
-  <span id="version">v2.7.0-fork.2</span>
+  <span id="version"></span>
   <div class="spacer"></div>
   <div id="conn-row">
     <div id="conn-dot"></div>
@@ -1025,6 +1103,9 @@ try {
             <button class="dd-item" data-lib="pulse"     onclick="setLibrary('pulse');closeExtrasLibDD()"     data-i18n="presets.lib_pulse">PULSE</button>
             <button class="dd-item" data-lib="noise"     onclick="setLibrary('noise');closeExtrasLibDD()"     data-i18n="presets.lib_noise">NOISE</button>
             <button class="dd-item" data-lib="resonance" onclick="setLibrary('resonance');closeExtrasLibDD()" data-i18n="presets.lib_resonance">RESONANCE</button>
+            <button class="dd-item" data-lib="steps" onclick="setLibrary('steps');closeExtrasLibDD()">STEPS</button>
+            <button class="dd-item" data-lib="???"   onclick="setLibrary('???');closeExtrasLibDD()">???</button>
+            <button class="dd-item" data-lib="labs"  onclick="setLibrary('labs');closeExtrasLibDD()">LABS</button>
           </div>
         </div>
       </div>
@@ -1053,6 +1134,11 @@ try {
   <!-- Curve editor -->
   <div id="curve-wrap">
     <canvas id="curve-canvas"></canvas>
+    <div id="timing">
+      <div id="timing-head"><span>Timing</span><span class="spacer"></span>
+        <button onclick="tmStep(-1)" title="Fewer frames">&minus;</button><span id="timing-n"></span><button onclick="tmStep(1)" title="More frames">+</button></div>
+      <canvas id="timing-cv"></canvas>
+    </div>
     <div id="zoom-hint">scroll = zoom</div>
     <button id="flip-btn" onclick="flipAll()" data-tip="Invert curve">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 16h10v2H10v4H8v-2H6v-2H4v-2h2v-2h2v-2h2v4Zm4-8H4V6h10V2h2v2h2v2h2v2h-2v2h-2v2h-2V8Z"/></svg>
@@ -1418,7 +1504,7 @@ try {
 
 <!-- ═══════════════════ BOTTOM BAR ═══════════════════ -->
 <div id="bottom-bar">
-  <span id="status-msg">Ready</span>
+  <button id="btn-undo-del" onclick="undoDelete()" style="display:none">Undo delete</button><span id="status-msg">Ready</span>
   <div id="kf-range-widget" style="display:none">
     <div id="kfr-curves-col">
       <div id="kfr-curves-num">—</div>
@@ -1542,7 +1628,7 @@ try {
         onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
         onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
         <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;flex-shrink:0"><path d="M11 18h2v-2h-2v2Zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4Z"/></svg>
-        How to use MFlow
+        How to use <span data-brand="name" style="margin-left:-3px">1nertia</span>
       </button>
     </div>
     <div class="s-section">
@@ -1590,46 +1676,47 @@ try {
     </div>
     <div class="s-section">
       <div class="s-section-label" data-i18n="settings.mode_colors">Mode Colors</div>
+      <div class="s-sub" style="margin-bottom:8px">Every mode draws a red curve. Pick a color to give a mode its own.</div>
       <div class="col-grid">
-        <div class="col-row"><span>Easing</span>   <div class="clr-swatch" id="sw-easing"    style="background:#9ccfd8" onclick="_openModePicker('easing',event)"    title="Click to edit"></div></div>
-        <div class="col-row"><span>Spring</span>   <div class="clr-swatch" id="sw-spring"    style="background:#f6c177" onclick="_openModePicker('spring',event)"    title="Click to edit"></div></div>
-        <div class="col-row"><span>Elastic</span>  <div class="clr-swatch" id="sw-elastic"   style="background:#eb6f92" onclick="_openModePicker('elastic',event)"   title="Click to edit"></div></div>
-        <div class="col-row"><span>OKF</span>      <div class="clr-swatch" id="sw-overframe" style="background:#c4a7e7" onclick="_openModePicker('overframe',event)" title="Click to edit"></div></div>
-        <div class="col-row"><span>Bounce</span>    <div class="clr-swatch" id="sw-bounce"    style="background:#c4756a" onclick="_openModePicker('bounce',event)"    title="Click to edit"></div></div>
-        <div class="col-row"><span>Catenary</span>  <div class="clr-swatch" id="sw-catenary"  style="background:#31748f" onclick="_openModePicker('catenary',event)"  title="Click to edit"></div></div>
-        <div class="col-row"><span>Pulse</span>     <div class="clr-swatch" id="sw-pulse"     style="background:#e0def4" onclick="_openModePicker('pulse',event)"     title="Click to edit"></div></div>
-        <div class="col-row"><span>Noise</span>     <div class="clr-swatch" id="sw-noise"     style="background:#908caa" onclick="_openModePicker('noise',event)"     title="Click to edit"></div></div>
-        <div class="col-row"><span>Resonance</span> <div class="clr-swatch" id="sw-resonance" style="background:#f4a261" onclick="_openModePicker('resonance',event)" title="Click to edit"></div></div>
+        <div class="col-row"><span>Easing</span>   <div class="clr-swatch" id="sw-easing"    style="background:#f4f4f5" onclick="_openModePicker('easing',event)"    title="Click to edit"></div></div>
+        <div class="col-row"><span>Spring</span>   <div class="clr-swatch" id="sw-spring"    style="background:#f4f4f5" onclick="_openModePicker('spring',event)"    title="Click to edit"></div></div>
+        <div class="col-row"><span>Elastic</span>  <div class="clr-swatch" id="sw-elastic"   style="background:#f4f4f5" onclick="_openModePicker('elastic',event)"   title="Click to edit"></div></div>
+        <div class="col-row"><span>OKF</span>      <div class="clr-swatch" id="sw-overframe" style="background:#f4f4f5" onclick="_openModePicker('overframe',event)" title="Click to edit"></div></div>
+        <div class="col-row"><span>Bounce</span>    <div class="clr-swatch" id="sw-bounce"    style="background:#f4f4f5" onclick="_openModePicker('bounce',event)"    title="Click to edit"></div></div>
+        <div class="col-row"><span>Catenary</span>  <div class="clr-swatch" id="sw-catenary"  style="background:#f4f4f5" onclick="_openModePicker('catenary',event)"  title="Click to edit"></div></div>
+        <div class="col-row"><span>Pulse</span>     <div class="clr-swatch" id="sw-pulse"     style="background:#f4f4f5" onclick="_openModePicker('pulse',event)"     title="Click to edit"></div></div>
+        <div class="col-row"><span>Noise</span>     <div class="clr-swatch" id="sw-noise"     style="background:#f4f4f5" onclick="_openModePicker('noise',event)"     title="Click to edit"></div></div>
+        <div class="col-row"><span>Resonance</span> <div class="clr-swatch" id="sw-resonance" style="background:#f4f4f5" onclick="_openModePicker('resonance',event)" title="Click to edit"></div></div>
       </div>
-      <input type="hidden" id="sc-easing"    value="#9ccfd8">
-      <input type="hidden" id="sc-spring"    value="#f6c177">
-      <input type="hidden" id="sc-elastic"   value="#eb6f92">
-      <input type="hidden" id="sc-overframe" value="#c4a7e7">
-      <input type="hidden" id="sc-bounce"    value="#c4756a">
-      <input type="hidden" id="sc-catenary"  value="#31748f">
-      <input type="hidden" id="sc-pulse"     value="#e0def4">
-      <input type="hidden" id="sc-noise"     value="#908caa">
-      <input type="hidden" id="sc-resonance" value="#f4a261">
+      <input type="hidden" id="sc-easing"    value="#f4f4f5">
+      <input type="hidden" id="sc-spring"    value="#f4f4f5">
+      <input type="hidden" id="sc-elastic"   value="#f4f4f5">
+      <input type="hidden" id="sc-overframe" value="#f4f4f5">
+      <input type="hidden" id="sc-bounce"    value="#f4f4f5">
+      <input type="hidden" id="sc-catenary"  value="#f4f4f5">
+      <input type="hidden" id="sc-pulse"     value="#f4f4f5">
+      <input type="hidden" id="sc-noise"     value="#f4f4f5">
+      <input type="hidden" id="sc-resonance" value="#f4f4f5">
     </div>
     <div class="s-section">
       <div class="s-section-label" data-i18n="settings.interface_colors">Interface Colors</div>
       <div class="col-grid">
-        <div class="col-row"><span>Base</span>    <div class="clr-swatch" id="sw-cc-base"    style="background:#121217" onclick="_openVarPicker('base','sw-cc-base',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-base"    value="#121217"></div>
-        <div class="col-row"><span>Surface</span> <div class="clr-swatch" id="sw-cc-surface" style="background:#191724" onclick="_openVarPicker('surface','sw-cc-surface',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-surface" value="#191724"></div>
-        <div class="col-row"><span>Overlay</span> <div class="clr-swatch" id="sw-cc-overlay" style="background:#1f1d2e" onclick="_openVarPicker('overlay','sw-cc-overlay',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-overlay" value="#1f1d2e"></div>
-        <div class="col-row"><span>Border</span>  <div class="clr-swatch" id="sw-cc-border"  style="background:#26233a" onclick="_openVarPicker('border','sw-cc-border',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-border"  value="#26233a"></div>
-        <div class="col-row"><span>Text</span>    <div class="clr-swatch" id="sw-cc-text"    style="background:#e0def4" onclick="_openVarPicker('text','sw-cc-text',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-text"    value="#e0def4"></div>
-        <div class="col-row"><span>Muted</span>   <div class="clr-swatch" id="sw-cc-muted"   style="background:#6e6a86" onclick="_openVarPicker('muted','sw-cc-muted',event)"     title="Click to edit"></div><input type="hidden" id="sc-cc-muted"   value="#6e6a86"></div>
-        <div class="col-row"><span>Hl Low</span>  <div class="clr-swatch" id="sw-cc-hl-low"  style="background:#28253d" onclick="_openVarPicker('hl-low','sw-cc-hl-low',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-hl-low"  value="#28253d"></div>
-        <div class="col-row"><span>Hl Med</span>  <div class="clr-swatch" id="sw-cc-hl-med"  style="background:#3a3750" onclick="_openVarPicker('hl-med','sw-cc-hl-med',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-hl-med"  value="#3a3750"></div>
-        <div class="col-row"><span>Hl High</span> <div class="clr-swatch" id="sw-cc-hl-high" style="background:#524f67" onclick="_openVarPicker('hl-high','sw-cc-hl-high',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-hl-high" value="#524f67"></div>
-        <div class="col-row"><span>Grid lines</span><div class="clr-swatch" id="sw-cc-grid"  style="background:#1c1a28" onclick="_openVarPicker('grid','sw-cc-grid',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-grid"    value="#1c1a28"></div>
+        <div class="col-row"><span>Base</span>    <div class="clr-swatch" id="sw-cc-base"    style="background:#0a0a0b" onclick="_openVarPicker('base','sw-cc-base',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-base"    value="#0a0a0b"></div>
+        <div class="col-row"><span>Surface</span> <div class="clr-swatch" id="sw-cc-surface" style="background:#101011" onclick="_openVarPicker('surface','sw-cc-surface',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-surface" value="#101011"></div>
+        <div class="col-row"><span>Overlay</span> <div class="clr-swatch" id="sw-cc-overlay" style="background:#17171a" onclick="_openVarPicker('overlay','sw-cc-overlay',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-overlay" value="#17171a"></div>
+        <div class="col-row"><span>Border</span>  <div class="clr-swatch" id="sw-cc-border"  style="background:#26262a" onclick="_openVarPicker('border','sw-cc-border',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-border"  value="#26262a"></div>
+        <div class="col-row"><span>Text</span>    <div class="clr-swatch" id="sw-cc-text"    style="background:#f4f4f5" onclick="_openVarPicker('text','sw-cc-text',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-text"    value="#f4f4f5"></div>
+        <div class="col-row"><span>Muted</span>   <div class="clr-swatch" id="sw-cc-muted"   style="background:#8b8b92" onclick="_openVarPicker('muted','sw-cc-muted',event)"     title="Click to edit"></div><input type="hidden" id="sc-cc-muted"   value="#8b8b92"></div>
+        <div class="col-row"><span>Hl Low</span>  <div class="clr-swatch" id="sw-cc-hl-low"  style="background:#1d1d21" onclick="_openVarPicker('hl-low','sw-cc-hl-low',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-hl-low"  value="#1d1d21"></div>
+        <div class="col-row"><span>Hl Med</span>  <div class="clr-swatch" id="sw-cc-hl-med"  style="background:#3a3a40" onclick="_openVarPicker('hl-med','sw-cc-hl-med',event)"   title="Click to edit"></div><input type="hidden" id="sc-cc-hl-med"  value="#3a3a40"></div>
+        <div class="col-row"><span>Hl High</span> <div class="clr-swatch" id="sw-cc-hl-high" style="background:#55555d" onclick="_openVarPicker('hl-high','sw-cc-hl-high',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-hl-high" value="#55555d"></div>
+        <div class="col-row"><span>Grid lines</span><div class="clr-swatch" id="sw-cc-grid"  style="background:#17171a" onclick="_openVarPicker('grid','sw-cc-grid',event)"       title="Click to edit"></div><input type="hidden" id="sc-cc-grid"    value="#17171a"></div>
       </div>
       <div class="s-section-label" style="margin-top:12px;margin-bottom:6px">Grid Details</div>
       <div class="col-grid">
-        <div class="col-row"><span>Cross center</span>  <div class="clr-swatch" id="sw-cc-cross"       style="background:#1f1d2e" onclick="_openVarPicker('cross','sw-cc-cross',event)"             title="Click to edit"></div><input type="hidden" id="sc-cc-cross"       value="#1f1d2e"></div>
-        <div class="col-row"><span>Handle fill</span>   <div class="clr-swatch" id="sw-cc-handle-fill" style="background:#121217" onclick="_openVarPicker('handle-fill','sw-cc-handle-fill',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-handle-fill" value="#121217"></div>
-        <div class="col-row"><span>Grid border</span>   <div class="clr-swatch" id="sw-cc-edge"        style="background:#26233a" onclick="_openVarPicker('edge','sw-cc-edge',event)"               title="Click to edit"></div><input type="hidden" id="sc-cc-edge"        value="#26233a"></div>
+        <div class="col-row"><span>Cross center</span>  <div class="clr-swatch" id="sw-cc-cross"       style="background:#17171a" onclick="_openVarPicker('cross','sw-cc-cross',event)"             title="Click to edit"></div><input type="hidden" id="sc-cc-cross"       value="#17171a"></div>
+        <div class="col-row"><span>Handle fill</span>   <div class="clr-swatch" id="sw-cc-handle-fill" style="background:#0a0a0b" onclick="_openVarPicker('handle-fill','sw-cc-handle-fill',event)" title="Click to edit"></div><input type="hidden" id="sc-cc-handle-fill" value="#0a0a0b"></div>
+        <div class="col-row"><span>Grid border</span>   <div class="clr-swatch" id="sw-cc-edge"        style="background:#26262a" onclick="_openVarPicker('edge','sw-cc-edge',event)"               title="Click to edit"></div><input type="hidden" id="sc-cc-edge"        value="#26262a"></div>
       </div>
       <div class="s-row-h" style="margin-top:10px;flex-wrap:wrap;gap:6px">
         <button class="s-btn" onclick="resetColors()">Reset colors</button>
@@ -1706,12 +1793,12 @@ try {
         <label class="s-check"><input type="checkbox" id="s-aa2" onchange="applyAA(this.checked)"> Auto-apply on curve change</label>
         <label class="s-check"><input type="checkbox" id="s-auto-comp" checked onchange="setAutoComp(this.checked)"> Auto-follow active composition <span class="s-muted-val">(recommended)</span></label>
         <label class="s-check"><input type="checkbox" id="s-gpu" checked> GPU acceleration <span class="s-muted-val">(disable if UI freezes on startup)</span></label>
-        <label class="s-check"><input type="checkbox" id="s-ghotkey" onchange="setGlobalHotkey(this.checked)"> Global Ctrl+R triggers Scan All <span class="s-muted-val">(works even when MFlow isn't focused — Windows only)</span></label>
+        <label class="s-check"><input type="checkbox" id="s-ghotkey" onchange="setGlobalHotkey(this.checked)"> Global Ctrl+R triggers Scan All <span class="s-muted-val">(works even when 1nertia isn't focused — Windows only)</span></label>
         <label class="s-check"><input type="checkbox" id="s-use-playhead" onchange="setUseManualRange(this.checked)"> Use manual FROM/TO range <span class="s-muted-val">(otherwise Apply automatically targets the playhead's keyframe segment — when checked, the FROM/TO controls reappear in the bottom bar)</span></label>
         <label class="s-check" id="s-precise-row"><input type="checkbox" id="s-precise-playhead" onchange="if(backend&&backend.set_precise_playhead)try{backend.set_precise_playhead(this.checked);}catch(_){}"> Precise playhead mode <span class="s-muted-val">(require playhead to be strictly between two keyframes — off by default, snaps to nearest keyframes)</span></label>
       </div>
     </div>
-    <div class="s-section s-section-last">
+    <div class="s-section">
       <div class="s-section-label">Data</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="s-btn" onclick="exportPresets()">↑ Export presets</button>
@@ -1721,6 +1808,18 @@ try {
         <button class="s-btn" onclick="backend&&backend.export_settings()">↑ Export settings</button>
         <button class="s-btn" onclick="backend&&backend.import_settings(s=>{ if(s){ try{ applySettingsUI(JSON.parse(s)); }catch(e){ console.error('[Settings] import_settings RPC: JSON.parse failed: '+e); } } })">↓ Import settings</button>
         <button class="s-btn" onclick="openDebug()" style="grid-column:1/-1">Debug Console</button>
+      </div>
+    </div>
+    <div class="s-section s-section-last" id="s-about">
+      <div class="s-section-label" data-i18n="settings.about">About</div>
+      <div class="about-line"><b data-brand="name">1nertia</b> <span data-brand="version"></span> by <span data-brand="author">1MAGINATED</span></div>
+      <div class="about-line about-dim"><span data-brand="credit">Based on MFlow by MaaruAx, which is based on FFlow by Mison.</span>
+        Free software under the AGPL-3.0, with no warranty. You may share and change it.</div>
+      <div class="about-links">
+        <button class="about-link" onclick="openLink('source')">Source code</button>
+        <button class="about-link" onclick="openLink('issues')">Report a bug</button>
+        <button class="about-link" onclick="openLink('original')">Original MFlow</button>
+        <button class="about-link" onclick="openLink('store')">More from 1MAGINATED</button>
       </div>
     </div>
     <div class="s-foot">
@@ -1789,6 +1888,21 @@ function populateLangSelect(jsonStr) {
 
 const $ = id => document.getElementById(id);
 
+// Name, version and credit come from branding.json (main.py injects them).
+const BRAND = window.__APP_BRAND__ || null;
+function applyBrand() {
+  if (!BRAND) return;
+  document.title = BRAND.name;
+  $('nm').textContent = BRAND.name.slice(0, 1);
+  $('nf').textContent = BRAND.name.slice(1);
+  $('version').textContent = 'v' + BRAND.version;
+  document.querySelectorAll('[data-brand]').forEach(el => { el.textContent = BRAND[el.dataset.brand] || ''; });
+}
+applyBrand();
+document.addEventListener('DOMContentLoaded', applyBrand);  // the welcome overlay comes after this script
+/** Open one of the app's own links by key, see LINKS in core/branding.py */
+function openLink(key) { if (backend && backend.open_link) backend.open_link(key); }
+
 // ═══════════════════════════════════════════════════════════════
 // § 2. DOCK-MODE (loaded via ?dock=X for external windows)
 // ═══════════════════════════════════════════════════════════════
@@ -1835,40 +1949,34 @@ let CS=380, MG=30, CI=CS-2*MG, CELLS=10;
 const SP_Y_MAX=1.5, SP_OM_MIN=0.5, SP_OM_MAX=30.0, SP_T_REF=2.5;
 const EL_Y_MIN=-1.2, EL_Y_MAX=1.3, EL_Y_RNG=EL_Y_MAX-EL_Y_MIN;
 const LN=256, ANIM_DUR=1400;
-let MODE_COLORS = { easing:'#9ccfd8', spring:'#f6c177', elastic:'#eb6f92', overframe:'#c4a7e7', bounce:'#c4756a', catenary:'#31748f', pulse:'#e0def4', noise:'#908caa', resonance:'#f4a261', steps:'#a6da95', '???':'#c589e8', labs:'#f4d35e' };
+let MODE_COLORS = { easing:'#f4f4f5', spring:'#f4f4f5', elastic:'#f4f4f5', overframe:'#f4f4f5', bounce:'#f4f4f5', catenary:'#f4f4f5', pulse:'#f4f4f5', noise:'#f4f4f5', resonance:'#f4f4f5', steps:'#f4f4f5', '???':'#f4f4f5', labs:'#f4f4f5' };
 let _activeTheme = '';  // tracks loaded theme name — prevents MODE_PALETTE from overriding theme colors
-const MODE_PALETTE = {
-  easing:    {'--hl-med':'#3a3750','--hl-low':'#28253d'},
-  spring:    {'--hl-med':'#3d3220','--hl-low':'#2d2618'},
-  elastic:   {'--hl-med':'#3d2030','--hl-low':'#2d1a24'},
-  overframe: {'--hl-med':'#363660','--hl-low':'#201e38'},
-  bounce:    {'--hl-med':'#3d2e2e','--hl-low':'#2d2222'},
-  catenary:  {'--hl-med':'#1e3540','--hl-low':'#162830'},
-  pulse:     {'--hl-med':'#2e2d3a','--hl-low':'#222130'},
-  noise:     {'--hl-med':'#2d2c3a','--hl-low':'#21202c'},
-  resonance: {'--hl-med':'#3d2e1a','--hl-low':'#2d2010'},
-  steps:     {'--hl-med':'#243a28','--hl-low':'#1a2a1c'},
-  '???':     {'--hl-med':'#33243d','--hl-low':'#241a2d'},
-  labs:      {'--hl-med':'#3d3620','--hl-low':'#2d2810'},
-};
+// The 1nertia look: the interface is white on black and only the motion is red.
+// A theme can bring its own "curve"; without one, its mode colors draw the curve.
+const DEFAULT_MODE_COLOR = '#f4f4f5';
+const DEFAULT_CURVE = {color:'#ff2b3d', handle:'#f4f4f5', glow:true};
+let CURVE = DEFAULT_CURVE;
+function setCurveLook(c) { CURVE = c || null; document.documentElement.classList.toggle('inertia', !!CURVE); }
+function curveColor(m) { const c = MODE_COLORS[m] || DEFAULT_MODE_COLOR; return CURVE && c.toLowerCase() === DEFAULT_MODE_COLOR ? CURVE.color : c; }
+function handleColor() { return CURVE ? CURVE.handle : (MODE_COLORS[mode] || DEFAULT_MODE_COLOR); }
 // Grid colors (separate from CSS vars — used in canvas draws)
-let GRID_COLOR   = '#1c1a28';
-let CROSS_COLOR  = '#1f1d2e';
-let HANDLE_FILL  = '#121217';
-let EDGE_COLOR   = '#26233a';
+let GRID_COLOR   = '#17171a';
+let CROSS_COLOR  = '#1f1f23';
+let HANDLE_FILL  = '#0a0a0b';
+let EDGE_COLOR   = '#26262a';
 // Node palette (Rose Pine — ordered so adjacent tools differ)
 // Node palette uses the 4 mode colors as the cycle — gives visual cohesion with the curve editor
 function _getNodePalette() {
   return [
-    MODE_COLORS.easing    || '#9ccfd8',
-    MODE_COLORS.spring    || '#f6c177',
-    MODE_COLORS.elastic   || '#eb6f92',
-    MODE_COLORS.overframe || '#c4a7e7',
-    MODE_COLORS.bounce    || '#c4756a',
-    MODE_COLORS.catenary  || '#31748f',
-    MODE_COLORS.pulse     || '#e0def4',
-    MODE_COLORS.noise     || '#908caa',
-    MODE_COLORS.resonance || '#f4a261',
+    MODE_COLORS.easing    || '#f4f4f5',
+    MODE_COLORS.spring    || '#f4f4f5',
+    MODE_COLORS.elastic   || '#f4f4f5',
+    MODE_COLORS.overframe || '#f4f4f5',
+    MODE_COLORS.bounce    || '#f4f4f5',
+    MODE_COLORS.catenary  || '#f4f4f5',
+    MODE_COLORS.pulse     || '#f4f4f5',
+    MODE_COLORS.noise     || '#f4f4f5',
+    MODE_COLORS.resonance || '#f4f4f5',
   ];
 }
 // Darken a hex color by reducing its brightness to `factor` (0-1) of the
@@ -1919,10 +2027,10 @@ function _themeSurfaceHex() {
     const v = getComputedStyle(document.body).getPropertyValue('--surface').trim();
     if (v) return v;
   } catch (_) {}
-  return '#1f1d2e';
+  return '#17171a';
 }
 function _themeTextDim(factor = 0.75) {
-  let text = '#e0def4';
+  let text = '#f4f4f5';
   try {
     const v = getComputedStyle(document.body).getPropertyValue('--text').trim();
     if (v) text = v;
@@ -2051,14 +2159,34 @@ let _pvShape = 'square';
 // § 5. THEME COLOR CACHE
 // ═══════════════════════════════════════════════════════════════
 // Cached CSS var values — avoid expensive getComputedStyle in draw loops
-let _TC = { base:'#121217', surface:'#191724', overlay:'#1f1d2e', border:'#26233a' };
+let _TC = { base:'#0a0a0b', surface:'#101011', overlay:'#17171a', border:'#26262a' };
 const _CSS_DEFAULTS = {
-  '--base':'#121217','--surface':'#191724','--overlay':'#1f1d2e',
-  '--border':'#26233a','--text':'#e0def4','--muted':'#6e6a86',
+  '--base':'#0a0a0b','--surface':'#101011','--overlay':'#17171a',
+  '--border':'#26262a','--text':'#f4f4f5','--muted':'#8b8b92',
   // hl vars: explicit defaults so _readCSSColor never falls through to the
   // :root and picks up stale Rosé Pine values in non-Rosé-Pine contexts.
-  '--hl-low':'#28253d','--hl-med':'#3a3750','--hl-high':'#524f67'
+  '--hl-low':'#1d1d21','--hl-med':'#3a3a40','--hl-high':'#55555d'
 };
+const _LOOK = {..._CSS_DEFAULTS}, _LOOK_MODES = {...MODE_COLORS};
+const _LOOK_GRID = {grid:GRID_COLOR, cross:CROSS_COLOR, handleFill:HANDLE_FILL, edge:EDGE_COLOR};
+/** Back to the look the app ships with: colors, grid and curve. */
+function resetLook() {
+  _activeTheme = '';
+  document.body.style.cssText = '';
+  Object.keys(_CSS_DEFAULTS).forEach(k => delete _CSS_DEFAULTS[k]);
+  Object.assign(_CSS_DEFAULTS, _LOOK);
+  Object.assign(MODE_COLORS, _LOOK_MODES);
+  ({grid:GRID_COLOR, cross:CROSS_COLOR, handleFill:HANDLE_FILL, edge:EDGE_COLOR} = _LOOK_GRID);
+  setCurveLook(DEFAULT_CURVE);
+  _clearNodeColors();
+  _syncSwatches();
+}
+function _syncSwatches() {
+  const put = (id, v) => { const sw=$('sw-'+id), sc=$('sc-'+id); if (sw) sw.style.background=v; if (sc) sc.value=v; };
+  Object.entries(MODE_COLORS).forEach(([k,v]) => put(k, v));
+  Object.keys(_LOOK).forEach(k => put('cc-'+k.slice(2), _cpCanonHex(_readCSSColor(k))));
+  put('cc-grid', GRID_COLOR); put('cc-cross', CROSS_COLOR); put('cc-handle-fill', HANDLE_FILL); put('cc-edge', EDGE_COLOR);
+}
 function _readCSSColor(cssVar) {
   const inline = document.body.style.getPropertyValue(cssVar);
   if (inline && inline.trim()) return inline.trim();
@@ -2066,27 +2194,14 @@ function _readCSSColor(cssVar) {
 }
 let _cardRedrawTimer = null;
 function _refreshThemeColors() {
-  _TC.base    = _readCSSColor('--base')    || '#121217';
-  _TC.surface = _readCSSColor('--surface') || '#191724';
-  _TC.overlay = _readCSSColor('--overlay') || '#1f1d2e';
-  _TC.border  = _readCSSColor('--border')  || '#26233a';
+  _TC.base    = _readCSSColor('--base')    || '#0a0a0b';
+  _TC.surface = _readCSSColor('--surface') || '#101011';
+  _TC.overlay = _readCSSColor('--overlay') || '#17171a';
+  _TC.border  = _readCSSColor('--border')  || '#26262a';
   // Debounce card redraws — expensive (one canvas draw per card)
   clearTimeout(_cardRedrawTimer);
   _cardRedrawTimer = setTimeout(() => {
-    document.querySelectorAll('#preset-grid .pcard').forEach(card => {
-      const cv = card.querySelector('.card-cv'), idx = +card.dataset.idx;
-      if (cv && allPresets[idx]) drawCard(cv, allPresets[idx]);
-      // Also refresh card name color in case mode colors changed
-      const nm = card.querySelector('.card-nm');
-      if (nm && allPresets[idx]) {
-        const col = MODE_COLORS[allPresets[idx].library] || '#9ccfd8';
-        nm.style.color = (+card.dataset.idx === selIdx) ? col : col + 'cc';
-      }
-      // Refresh card border
-      const isSel = (+card.dataset.idx === selIdx);
-      const col = MODE_COLORS[allPresets[+card.dataset.idx]?.library] || '#9ccfd8';
-      card.style.borderColor = isSel ? col : col + '66';
-    });
+    _paintCards();
   }, 150);
 }
 function _initAllSliderFills() {
@@ -2120,16 +2235,7 @@ function liveColor(m, c) {
   if (mode === m) {
     document.body.style.setProperty('--accent', c);
   }
-  // Refresh card names and borders that belong to this library
-  document.querySelectorAll('#preset-grid .pcard').forEach(card => {
-    const idx = +card.dataset.idx;
-    if (!allPresets[idx] || allPresets[idx].library !== m) return;
-    const nm = card.querySelector('.card-nm');
-    if (nm) nm.style.color = (idx === selIdx) ? c : c + 'cc';
-    card.style.borderColor = (idx === selIdx) ? c : c + '66';
-    const sep = card.querySelector('.card-sep');
-    if (sep) sep.style.background = c + '33';
-  });
+  _paintCards(); scheduleDraw();
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2176,7 +2282,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // the dialog, e.g. to clear a pre-filled rename value) fell through to
     // this shortcut and silently deleted whatever preset was selected. This
     // explicit dialog-open check closes that gap regardless of focus timing.
-    const dlgOpen = $('name-dlg') && $('name-dlg').classList.contains('open');
+    const dlgOpen = !!document.querySelector('.dlg-ov.open, #s-ov.open, #dbg-ov.open, #clr-picker.open, #wlc-ov:not(.hidden)');
+    if (e.ctrlKey && e.key === 'Enter' && !dlgOpen) { e.preventDefault(); e.shiftKey ? applySelected() : applyWithModifiers({}); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace') && !editable && !dlgOpen && selIdx >= 0) {
       e.preventDefault();
       deleteSelectedPreset();
@@ -2185,7 +2292,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Escape closes the welcome overlay if open
     if (e.key === 'Escape') {
       const wov = $('wlc-ov');
-      if (wov && wov.style.display !== 'none') { closeWelcome(); return; }
+      if (wov && !wov.classList.contains('hidden')) { closeWelcome(); return; }
+      if ($('clr-picker').classList.contains('open')) { _cpClose(); return; }
+      if ($('s-ov').classList.contains('open') && !document.querySelector('.dlg-ov.open')) { cancelSettings(); return; }
     }
   });
   document.addEventListener('click', e => {
@@ -2228,7 +2337,7 @@ document.addEventListener('DOMContentLoaded', () => {
       backend.connection_changed.connect((ok,t) => setConn(ok,t));
       if(backend.comp_list_updated) backend.comp_list_updated.connect(s=>renderCompList(JSON.parse(s)));
       backend.status_changed.connect((m,c)     => setStatus(m,c,true));
-      backend.apply_done.connect((ok,m)        => setStatus(m, ok ? MODE_COLORS[mode]||'var(--accent)' : 'var(--love)', true));
+      backend.apply_done.connect((ok,m)        => { setStatus(m, ok ? 'var(--text)' : 'var(--love)', true); if (ok) flareCurve(); });
       backend.settings_signal.connect(s        => applySettingsUI(JSON.parse(s)));
       try {
         if (backend.themes_updated)   backend.themes_updated.connect(s   => renderThemeOptions(JSON.parse(s)));
@@ -2336,10 +2445,21 @@ function setStatus(m, c, protect) {
   const el = $('status-msg'); el.textContent = m; el.style.color = c || 'var(--muted)';
 }
 function updateStatus() {
-  const ph = isSpring()  ? ` ζ=${physZeta.toFixed(2)} ω=${physOmegaN.toFixed(1)}`
-           : isElastic() ? ` amp=${elAmp.toFixed(1)} per=${elPeriod.toFixed(2)}`
-           : ` h1(${h1[0].toFixed(2)},${h1[1].toFixed(2)}) h2(${h2[0].toFixed(2)},${h2[1].toFixed(2)})`;
-  setStatus(`${mode}${ph}` + (selInpId ? ` · ${selInpId}` : ''), MODE_COLORS[mode]||'var(--muted)');
+  const f=(n,d)=>Number(n).toFixed(d), dir=r=>r?'  reversed':'';
+  const ph = {
+    spring:    () => `damping ${f(physZeta,2)}  speed ${f(physOmegaN,1)}`,
+    elastic:   () => `${elDirection}  strength ${f(elAmp,1)}  period ${f(elPeriod,2)}`,
+    bounce:    () => `${bounceDir}  decay ${f(bounceGamma,1)}  speed ${f(bounceOmega,1)}`,
+    catenary:  () => `tension ${f(catA,2)}${dir(catReverse)}`,
+    pulse:     () => `${f(pulseOmega1,1)} by ${f(pulseOmega2,1)}  sharpness ${f(pulseN,1)}${dir(pulseReverse)}`,
+    noise:     () => `rate ${f(noiseFreq,1)}  strength ${f(noiseAmp,2)}  seed ${noiseSeed}${dir(noiseReverse)}`,
+    resonance: () => `damping ${f(resGamma,1)}  drive ${f(resOmega,1)}${dir(resReverse)}`,
+    steps:     () => `${stepsN} steps`,
+    '???':     () => qqqSlots.filter(q=>q.mode&&q.weight>0).map(q=>`${q.mode} ${q.weight}%`).join('  '),
+    labs:      () => seqSegments.map(q=>q.kind==='flat'?'flat':q.mode).join(' > '),
+    overframe: () => `${okfPoints.length} extra point${okfPoints.length===1?'':'s'}`,
+  }[mode] || (() => `${f(h1[0],2)}, ${f(h1[1],2)}  ${f(h2[0],2)}, ${f(h2[1],2)}`);
+  setStatus(`${mode==='overframe'?'overkeyframe':mode==='???'?'blend':mode}  ${ph()}` + (selInpId ? `  ${selInpId}` : ''), CURVE ? 'var(--muted)' : (MODE_COLORS[mode]||'var(--muted)'));
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2426,7 +2546,7 @@ function setMode(m) {
   mode = m;
   okfActive = isOverframe();
   // Update --accent CSS variable — every element using var(--accent) updates automatically
-  const col = MODE_COLORS[m] || '#9ccfd8';
+  const col = MODE_COLORS[m] || '#f4f4f5';
   document.body.style.setProperty('--accent', col);
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===m));
   // EXTRAS dropdown button activates when an extras mode is selected
@@ -2437,7 +2557,7 @@ function setMode(m) {
   // Sync library pill (class only — colors come from CSS var(--accent))
   if (!_syncingModeLib) {
     _syncingModeLib = true;
-    const libMap = {easing:'easing',spring:'spring',elastic:'elastic',overframe:'overframe',bounce:'bounce',catenary:'catenary',pulse:'pulse',noise:'noise',resonance:'resonance',steps:'steps'};
+    const libMap = {easing:'easing',spring:'spring',elastic:'elastic',overframe:'overframe',bounce:'bounce',catenary:'catenary',pulse:'pulse',noise:'noise',resonance:'resonance',steps:'steps','???':'???',labs:'labs'};
     if (libMap[m] && library !== libMap[m]) {
       library = libMap[m];
       if (backend) _loadLibraryRPC(libMap[m]);
@@ -2474,13 +2594,6 @@ function setMode(m) {
   // hl vars are always restored from _CSS_DEFAULTS — they are user-customizable
   // via the Interface Colors panel and must never be overwritten by MODE_PALETTE,
   // even in the default theme (which would silently pin them to Rosé Pine values).
-  if (!_activeTheme) {
-    // Default theme: apply per-mode tints, excluding hl which stays user-controlled
-    Object.entries(MODE_PALETTE[m] || {}).forEach(([k,v]) => {
-      if (k === '--hl-low' || k === '--hl-med' || k === '--hl-high') return;
-      document.body.style.setProperty(k, v);
-    });
-  }
   // Both default and named themes: restore hl from _CSS_DEFAULTS so user
   // customizations (and theme-defined values) are always reflected correctly
   ['--hl-low','--hl-med','--hl-high'].forEach(k => {
@@ -2492,7 +2605,8 @@ function setMode(m) {
   const _fb=$('flip-btn');
   if(_fb){
     _fb.innerHTML=_DIR_MODES.has(m)?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 6h2v2h2v2H8v10H6V10H2V8h2V6h2V4h2v2Zm10 8h4v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2h4V4h2v10Z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 16h10v2H10v4H8v-2H6v-2H4v-2h2v-2h2v-2h2v4Zm4-8H4V6h10V2h2v2h2v2h2v2h-2v2h-2v2h-2V8Z"/></svg>';
-    _fb.title=_DIR_MODES.has(m)?'Toggle Ceiling / Floor':'Invert curve';
+    _fb.title=_DIR_MODES.has(m)?'Reverse direction':'Invert curve';
+    _fb.style.display=_CAN_FLIP.has(m)?'':'none';
   }
   pushState();
 }
@@ -2507,14 +2621,14 @@ function setLibrary(lib) {
   document.querySelectorAll('#extras-lib-menu .dd-item').forEach(b => b.classList.toggle('active', b.dataset.lib===lib));
   closeExtrasLibDD();
   _syncingModeLib = true;
-  const modeMap = {easing:'easing',spring:'spring',elastic:'elastic',overframe:'overframe',bounce:'bounce',catenary:'catenary',pulse:'pulse',noise:'noise',resonance:'resonance'};
+  const modeMap = {easing:'easing',spring:'spring',elastic:'elastic',overframe:'overframe',bounce:'bounce',catenary:'catenary',pulse:'pulse',noise:'noise',resonance:'resonance',steps:'steps','???':'???',labs:'labs'};
   if (modeMap[lib] && mode !== modeMap[lib]) setMode(modeMap[lib]);
   _syncingModeLib = false;
   if (backend) _loadLibraryRPC(lib);
 }
 
 function applyTheme(cls) {
-  if (!cls) document.body.style.cssText = '';
+  if (!cls) resetLook();
   document.body.className = (compact ? 'compact ' : '') + cls;
   // Re-apply mode accent after any body style reset — setMode writes to body.style
   requestAnimationFrame(() => { _refreshThemeColors(); setMode(mode); scheduleDraw(); });
@@ -2593,6 +2707,8 @@ function _loadDockState(json) {
     if (s.res_omega0   != null) resOmega0   = s.res_omega0;
     if (s.res_reverse  != null) resReverse  = s.res_reverse;
     if (s.of_points)            okfPoints   = s.of_points;
+    if (s.steps_n != null)          stepsN = s.steps_n;
+    if (s.steps_from_start != null) stepsFromStart = !!s.steps_from_start;
     if (Array.isArray(s.qqq_slots))    qqqSlots    = s.qqq_slots;
     if (Array.isArray(s.seq_segments)) seqSegments = s.seq_segments;
     if (s.seq_reverse_out != null)     seqReverseOut = !!s.seq_reverse_out;
@@ -2611,12 +2727,22 @@ function _onCurveResynced(json) {
     scheduleDraw();
   } catch (e) { console.error('[Curve] _onCurveResynced error:', e); }
 }
+/** A blend or a sequence can shoot past the top; zoom out just enough to show it. */
+function _fitView() {
+  if (overshoot) return;
+  viewZoom = (isQqq()||isLabs()) ? Math.max(1, ...lookup.map(v=>Math.abs(v-.5)*2/(1+MG/CI))) : 1;
+}
 function pushState() {
-  updateLookup();
+  updateLookup(); _fitView();
   updateStatus();
   scheduleDraw();
   clearTimeout(_pushTimer);
-  _pushTimer = setTimeout(() => {
+  _pushTimer = setTimeout(_sendState, 80);
+  _tmTouch();
+}
+/** Send the curve now. Apply calls this so it never writes the one before. */
+function _sendState() {
+    clearTimeout(_pushTimer); _pushTimer = null;
     if (!backend || _DOCK_MODE) return;   // dock is read-only — never overwrites backend state
     backend.set_curve_state(JSON.stringify({
       h1, h2, mode, of_points:okfPoints,
@@ -2632,7 +2758,6 @@ function pushState() {
       seq_segments: seqSegments.map(s=>({kind:s.kind, mode:s.mode, params:s.params||{}, keyframes:s.keyframes||[]})),
       seq_reverse_out: seqReverseOut
     }));
-  }, 80);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2694,7 +2819,9 @@ let ctx, canvas, DPR=1, _lastCanvasPxW=0, _lastCanvasPxH=0;
 function resizeCanvas() {
   const wrap = $('curve-wrap');
   const W = wrap.clientWidth, H = wrap.clientHeight;
-  const size = Math.max(60, Math.min(W, H));
+  const strip = $('timing'), room = !_DOCK_MODE && W>=260 && H>=330 ? 64 : 0;
+  strip.style.display = room ? '' : 'none';
+  const size = Math.max(60, Math.min(W, H-room));
   CS = size; MG = Math.max(10, Math.round(size*30/380)); CI = CS-2*MG;
   DPR = window.devicePixelRatio || 1;
   const pxW = Math.round(CS*DPR), pxH = Math.round(CS*DPR);
@@ -2710,6 +2837,8 @@ function resizeCanvas() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     _lastCanvasPxW = pxW; _lastCanvasPxH = pxH;
   }
+  if (room) { strip.style.width = CI+'px'; strip.style.marginTop = (16-MG)+'px'; }
+  drawTiming();
   drawCurve();
 }
 function initCanvas() {
@@ -2723,7 +2852,47 @@ function initCanvas() {
     clearTimeout(canvas._rt);
     canvas._rt = setTimeout(resizeCanvas, 80);
   }).observe($('curve-wrap'));
+  $('timing').addEventListener('mouseenter', () => { _tmHover=true; _tmTouch(); });
+  $('timing').addEventListener('mouseleave', () => { _tmHover=false; });
   resizeCanvas();
+}
+// ── Timing strip: where the layer stands on each frame of the move ──────────
+// Wide gaps are fast, tight ones are slow. It plays while the curve changes or
+// the mouse is over it, then stops, so an idle window costs nothing.
+let _tmN = 16, _tmAt = -1, _tmUntil = 0, _tmRaf = null, _tmT0 = 0, _tmHover = false, _tmSave = null;
+function tmStep(d) {
+  _tmN = Math.max(4, Math.min(60, _tmN+d)); _tmTouch(); drawTiming();
+  _currentSettings.timing_frames = _tmN;
+  clearTimeout(_tmSave); _tmSave = setTimeout(() => { if (backend) backend.save_settings_quiet(JSON.stringify(_currentSettings)); }, 600);
+}
+function _tmTouch() {
+  _tmUntil = performance.now()+3500;
+  if (_tmRaf || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (!_tmRaf) drawTiming(); return; }
+  _tmT0 = performance.now();
+  (function loop(t) {
+    if (t > _tmUntil && !_tmHover) { _tmRaf = null; _tmAt = -1; drawTiming(); return; }
+    _tmRaf = requestAnimationFrame(loop);
+    const at = Math.min(_tmN-1, Math.floor((t-_tmT0)/1000*24) % (_tmN+10));
+    if (at !== _tmAt) { _tmAt = at; drawTiming(); }
+  })(_tmT0);
+}
+function drawTiming() {
+  const cv=$('timing-cv'), w=cv.clientWidth, h=cv.clientHeight; if (!w) return;
+  const pw=Math.round(w*DPR), ph=Math.round(h*DPR); if (cv.width!==pw||cv.height!==ph) { cv.width=pw; cv.height=ph; }
+  $('timing-n').textContent=_tmN+' frames';
+  const x=cv.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0); x.clearRect(0,0,w,h);
+  const lo=Math.min(0,...lookup), hi=Math.max(1,...lookup), b=12, X=v=>(v-lo)/(hi-lo)*(w-b), y=1, now=_tmAt<0?_tmN-1:_tmAt;
+  const ink=_CSS_DEFAULTS['--text'], rgba=a=>{ x.globalAlpha=a; };
+  x.lineWidth=1;
+  for (let i=0;i<_tmN;i++) {
+    const at=X(lookup[Math.round(i/(_tmN-1)*LN)]);
+    if (i===now) continue;
+    if (i<now) { rgba(Math.max(.14,.5-(now-i)*.045)); x.fillStyle=ink; x.beginPath(); x.roundRect(at,y,b,b,2); x.fill(); }
+    else { rgba(.3); x.strokeStyle=ink; x.beginPath(); x.roundRect(at+.5,y+.5,b-1,b-1,2); x.stroke(); }
+  }
+  rgba(1); x.fillStyle=curveColor(mode); x.beginPath(); x.roundRect(X(lookup[Math.round(now/(_tmN-1)*LN)]),y,b,b,2); x.fill();
+  x.fillStyle=_CSS_DEFAULTS['--hl-med']; x.fillRect(0,h-5,w,1);
+  for (let i=0;i<_tmN;i++) x.fillRect(Math.min(w-1,Math.round(i/(_tmN-1)*w)),h-5,1,i%(_tmN-1)?3:5);
 }
 // Coordinate transforms (curve-space ↔ canvas-pixels, respects viewZoom)
 function toPx(t, v) {
@@ -2902,8 +3071,8 @@ function _qqqSlotLookup(slotMode, params) {
 // Blends the 3 "???" slots into `lookup[]` — mirrors blend_baked() in
 // curve_engine.py: weighted average, weights don't need to sum to 1,
 // endpoints re-anchored to exactly 0/1 regardless.
-function _qqqBlendLookup() {
-  const active = qqqSlots
+function _qqqBlendLookup(slots=qqqSlots) {
+  const active = slots
     .map(s => ({ arr: s.mode ? _qqqSlotLookup(s.mode, s.params) : null, w: Number(s.weight) || 0 }))
     .filter(s => s.arr && s.w > 0);
   if (!active.length) return new Array(LN + 1).fill(0);
@@ -2948,17 +3117,13 @@ function evalBz(x, x1, y1, x2, y2) {
 }
 function evalOKF(x) {
   if (!okfActive || !okfPoints.length) return evalBz(x,h1[0],h1[1],h2[0],h2[1]);
-  const sorted = [...okfPoints].sort((a,b)=>a.t-b.t);
-  const all = [{t:0,v:0,hi:null,ho:h1},...sorted.map(p=>({t:p.t,v:p.v,hi:p.lh,ho:p.rh})),{t:1,v:1,hi:h2,ho:null}];
-  for (let i=0; i<all.length-1; i++) {
-    const a=all[i], b=all[i+1];
-    if (x<a.t||x>b.t) continue;
-    const sL=b.t-a.t; if (!sL) continue;
-    const segT=(x-a.t)/sL;
-    const nv=evalBz(segT, a.ho?a.ho[0]:0, a.ho?a.ho[1]:0, 1+(b.hi?b.hi[0]:0), 1+(b.hi?b.hi[1]:0));
-    return a.v+nv*(b.v-a.v);
-  }
-  return evalBz(x,h1[0],h1[1],h2[0],h2[1]);
+  return _okfAt(_okfSegments(), x);
+}
+function _okfAt(segs, x) {
+  const s = segs.find(g => x <= g.b.t) || segs[segs.length-1], u0 = {lo:0, hi:1};
+  const at = (u,i) => (1-u)**3*(i?s.a.v:s.a.t) + 3*(1-u)**2*u*s.c1[i] + 3*(1-u)*u*u*s.c2[i] + u**3*(i?s.b.v:s.b.t);
+  for (let k=0;k<40;k++) { const m=(u0.lo+u0.hi)/2; at(m,0)<x ? u0.lo=m : u0.hi=m; }
+  return at((u0.lo+u0.hi)/2,1);
 }
 function updateLookup() {
   if (isSpring()) {
@@ -3049,7 +3214,7 @@ function _updateSquashStretchPreview() {
 // § 14. DRAW — grid, curves, handles
 // ═══════════════════════════════════════════════════════════════
 function drawGrid() {
-  ctx.strokeStyle=GRID_COLOR; ctx.lineWidth=0.6; ctx.beginPath();
+  ctx.strokeStyle=GRID_COLOR; ctx.lineWidth=CURVE?1:0.6; ctx.beginPath();
   const ext=Math.ceil(CELLS*(1/Math.min(viewZoom,1)));
   for (let i=-ext; i<=CELLS+ext; i++) {
     const wc=i/CELLS;
@@ -3061,25 +3226,25 @@ function drawGrid() {
   ctx.strokeStyle=EDGE_COLOR||_TC.border; ctx.lineWidth=1;
   ctx.strokeRect(MG,MG,CI,CI);
   const cx=toPx(0.5,0).x, cy=toPx(0,0.5).y;
-  ctx.strokeStyle=CROSS_COLOR||_TC.overlay; ctx.lineWidth=2;
+  ctx.strokeStyle=CROSS_COLOR||_TC.overlay; ctx.lineWidth=CURVE?1:2;
   ctx.beginPath(); ctx.moveTo(cx,MG); ctx.lineTo(cx,MG+CI);
   ctx.moveTo(MG,cy); ctx.lineTo(MG+CI,cy); ctx.stroke();
 }
 function drawCapsule(cx, cy, axis, color, label) {
   const w=axis==='y'?11:26, h=axis==='y'?24:11, r=5;
   ctx.save();
-  ctx.fillStyle=MODE_COLORS[mode]+'22'; ctx.strokeStyle=color; ctx.lineWidth=1.5;
+  ctx.fillStyle=HANDLE_FILL||_TC.base; ctx.strokeStyle=color; ctx.lineWidth=1.5;
   ctx.beginPath();
   ctx.moveTo(cx-w/2+r,cy-h/2); ctx.lineTo(cx+w/2-r,cy-h/2); ctx.arc(cx+w/2-r,cy-h/2+r,r,-Math.PI/2,0);
   ctx.lineTo(cx+w/2,cy+h/2-r); ctx.arc(cx+w/2-r,cy+h/2-r,r,0,Math.PI/2);
   ctx.lineTo(cx-w/2+r,cy+h/2); ctx.arc(cx-w/2+r,cy+h/2-r,r,Math.PI/2,Math.PI);
   ctx.lineTo(cx-w/2,cy-h/2+r); ctx.arc(cx-w/2+r,cy-h/2+r,r,Math.PI,-Math.PI/2);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=color; ctx.font='700 7px JetBrains Mono'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=color; ctx.font='700 8px Monaspace,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText(axis==='y'?'↕':'↔', cx, cy);
-  ctx.font='6px JetBrains Mono'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillStyle=color+'99';
+  ctx.font='500 9px Monaspace,monospace'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillStyle=color+'99';
   if (axis==='y') ctx.fillText(label, cx+w/2+3, cy-4);
-  else ctx.fillText(label, cx-label.length*3.5, cy+h/2+4);
+  else { ctx.textAlign='center'; ctx.fillText(label, cx, cy+h/2+3); }
   ctx.restore();
 }
 function drawHandleGuide(x, y, axis, color) {
@@ -3088,9 +3253,24 @@ function drawHandleGuide(x, y, axis, color) {
   else            { ctx.moveTo(x,MG); ctx.lineTo(x,MG+CI); }
   ctx.stroke(); ctx.setLineDash([]); ctx.restore();
 }
+// The curve's own stroke. In the 1nertia look it is the one lit line on the page.
+function flareCurve() {
+  if (!CURVE || !CURVE.glow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0=performance.now(), b=$('btn-apply');
+  b.classList.remove('landed'); void b.offsetWidth; b.classList.add('landed');
+  (function step(t) { _flare=Math.max(0,1-(t-t0)/520); drawCurve(); if (_flare>0) requestAnimationFrame(step); })(t0);
+}
+let _flare = 0;      // 0..1, brighter for a moment after an Apply went through
+function strokeCurve() {
+  if (CURVE && CURVE.glow) {
+    ctx.save(); ctx.lineWidth += .4; ctx.shadowColor = ctx.strokeStyle;
+    [[34, .55 + .45*_flare], [10, .50 + .4*_flare]].forEach(([blur, a]) => { ctx.globalAlpha = a; ctx.shadowBlur = blur*DPR; ctx.stroke(); });
+    ctx.restore(); ctx.save(); ctx.lineWidth += .4; ctx.stroke(); ctx.restore();
+  } else ctx.stroke();
+}
 function drawCurve() {
   if (!ctx) return;
-  const col = MODE_COLORS[mode] || '#9ccfd8';
+  const col = curveColor(mode);
   ctx.clearRect(0,0,CS,CS);
   drawGrid();
   if      (isSpring())    drawSpringCurve(col);
@@ -3112,6 +3292,7 @@ function scheduleDraw() {
   requestAnimationFrame(() => { _rafDrawPending=false; drawCurve(); });
 }
 function drawSpringCurve(col) {
+  const hc = handleColor();
   const N=200;
   ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
   for (let i=0; i<=N; i++) {
@@ -3120,12 +3301,13 @@ function drawSpringCurve(col) {
     const p=spToPx(i/N, val);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
   const bh=spBouncePos(), dh=spDurPos();
-  drawHandleGuide(bh.x,bh.y,'y',col); drawHandleGuide(dh.x,dh.y,'x',col);
-  drawCapsule(bh.x,bh.y,'y',col,'bounce'); drawCapsule(dh.x,dh.y,'x',col,'speed');
+  drawHandleGuide(bh.x,bh.y,'y',hc); drawHandleGuide(dh.x,dh.y,'x',hc);
+  drawCapsule(bh.x,bh.y,'y',hc,'bounce'); drawCapsule(dh.x,dh.y,'x',hc,'speed');
 }
 function drawElasticCurve(col) {
+  const hc = handleColor();
   const N=200;
   ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
   for (let i=0; i<=N; i++) {
@@ -3136,12 +3318,13 @@ function drawElasticCurve(col) {
     const p=elToPx(i/N, val);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
   const ah=elAmpPos(), ph=elPerPos();
-  drawHandleGuide(ah.x,ah.y,'y',col); drawHandleGuide(ph.x,ph.y,'x',col);
-  drawCapsule(ah.x,ah.y,'y',col,'amplitude'); drawCapsule(ph.x,ph.y,'x',col,'period');
+  drawHandleGuide(ah.x,ah.y,'y',hc); drawHandleGuide(ph.x,ph.y,'x',hc);
+  drawCapsule(ah.x,ah.y,'y',hc,'amplitude'); drawCapsule(ph.x,ph.y,'x',hc,'period');
 }
 function drawBounceCurve(col) {
+  const hc = handleColor();
   const N=200;
   ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.beginPath();
   for (let i=0; i<=N; i++) {
@@ -3150,12 +3333,13 @@ function drawBounceCurve(col) {
     const p=toPx(i/N, v);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
   const gh=bncGammaPos(), oh=bncOmegaPos();
-  drawHandleGuide(gh.x,gh.y,'y',col); drawHandleGuide(oh.x,oh.y,'x',col);
-  drawCapsule(gh.x,gh.y,'y',col,'decay'); drawCapsule(oh.x,oh.y,'x',col,'freq');
+  drawHandleGuide(gh.x,gh.y,'y',hc); drawHandleGuide(oh.x,oh.y,'x',hc);
+  drawCapsule(gh.x,gh.y,'y',hc,'decay'); drawCapsule(oh.x,oh.y,'x',hc,'freq');
 }
 function drawCatenaryCurve(col) {
+  const hc = handleColor();
   const N=200, raw=[];
   for (let i=0; i<=N; i++) raw.push(evalCatenaryJs(i/N, catA));
   const arr = catReverse ? raw.slice().reverse().map(v=>1-v) : raw;
@@ -3164,10 +3348,10 @@ function drawCatenaryCurve(col) {
     const p=toPx(i/N, arr[i]);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
   const th=catTensionPos();
-  drawHandleGuide(th.x,th.y,'y',col);
-  drawCapsule(th.x,th.y,'y',col,'tension');
+  drawHandleGuide(th.x,th.y,'y',hc);
+  drawCapsule(th.x,th.y,'y',hc,'tension');
 }
 function drawPulseCurve(col) {
   const N=200, raw=[];
@@ -3180,7 +3364,7 @@ function drawPulseCurve(col) {
     const p=toPx(i/N, arr[i]);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
 }
 function drawNoiseCurve(col) {
   const N=200, vals=_evalNoiseCurve(N, noiseFreq, noiseAmp, noiseSeed);
@@ -3190,9 +3374,10 @@ function drawNoiseCurve(col) {
     const p=toPx(i/N, arr[i]);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
 }
 function drawResonanceCurve(col) {
+  const hc = handleColor();
   const N=200, raw=[];
   for (let i=0; i<=N; i++) {
     const t=i/N, den=Math.abs(resOmega0**2-resOmega**2);
@@ -3207,10 +3392,10 @@ function drawResonanceCurve(col) {
     const p=toPx(i/N, arr[i]);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
   const gh=resGammaPos(), oh=resOmegaPos();
-  drawHandleGuide(gh.x,gh.y,'y',col); drawHandleGuide(oh.x,oh.y,'x',col);
-  drawCapsule(gh.x,gh.y,'y',col,'damp'); drawCapsule(oh.x,oh.y,'x',col,'drive');
+  drawHandleGuide(gh.x,gh.y,'y',hc); drawHandleGuide(oh.x,oh.y,'x',hc);
+  drawCapsule(gh.x,gh.y,'y',hc,'damp'); drawCapsule(oh.x,oh.y,'x',hc,'drive');
 }
 function drawQqqCurve(col) {
   // Faint reference line per active slot, in that mode's own accent color,
@@ -3236,11 +3421,11 @@ function drawQqqCurve(col) {
     const p = toPx(i/LN, lookup[i]);
     i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
   }
-  ctx.stroke();
+  strokeCurve();
 }
 function drawLabsCurve(col) {
   _seqBoundsCache.forEach(entry => {
-    const c = entry.seg.kind === 'flat' ? '#e0def4' : (MODE_COLORS[entry.seg.mode] || col);
+    const c = entry.seg.kind === 'flat' ? handleColor() : curveColor(entry.seg.mode);
     let i0 = entry.i0, i1 = entry.i1;
     if (seqReverseOut) { const ni0 = LN - i1, ni1 = LN - i0; i0 = ni0; i1 = ni1; }
     ctx.strokeStyle = c; ctx.lineWidth = 2.4; ctx.beginPath();
@@ -3248,7 +3433,7 @@ function drawLabsCurve(col) {
       const p = toPx(i/LN, lookup[i]);
       i===i0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y);
     }
-    ctx.stroke();
+    strokeCurve();
   });
   if (seqActiveFlatIdx>=0 && !seqReverseOut) drawSeqFlatHandles();
 }
@@ -3257,7 +3442,7 @@ function drawSeqFlatHandles() {
   if (!entry) return;
   const dI = entry.i1-entry.i0, dV = entry.v1-entry.v0;
   ctx.fillStyle = HANDLE_FILL || _TC.base;
-  ctx.strokeStyle = '#e0def4'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#f4f4f5'; ctx.lineWidth = 1.5;
   const p0 = toPx(entry.i0/LN, entry.v0), p1 = toPx(entry.i1/LN, entry.v1);
   [p0,p1].forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
   (entry.seg.keyframes||[]).forEach(kf => {
@@ -3279,7 +3464,7 @@ function drawStepsCurve(col) {
   }
   const pEnd = toPx(1, 1);
   ctx.lineTo(pEnd.x, pEnd.y);
-  ctx.stroke();
+  strokeCurve();
   // Dots at every jump boundary so the discrete levels read clearly at a glance
   ctx.fillStyle = col;
   for (let k = 0; k <= n; k++) {
@@ -3291,46 +3476,61 @@ function drawBezierCurve(col) {
   const p0=toPx(0,0), p1=toPx(1,1), h1p=toPx(...h1), h2p=toPx(...h2);
   ctx.strokeStyle=_TC.overlay; ctx.lineWidth=1; ctx.setLineDash([5,5]);
   ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke(); ctx.setLineDash([]);
+  const hc=handleColor();
   ctx.strokeStyle=col; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.moveTo(p0.x,p0.y);
   if (okfActive && okfPoints.length) drawOKFPath();
   else ctx.bezierCurveTo(h1p.x,h1p.y,h2p.x,h2p.y,p1.x,p1.y);
-  ctx.stroke();
-  ctx.strokeStyle=col+'55'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
-  ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(h1p.x,h1p.y);
-  ctx.moveTo(p1.x,p1.y); ctx.lineTo(h2p.x,h2p.y); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle=col;
-  ctx.beginPath(); ctx.arc(p0.x,p0.y,5,0,Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(p1.x,p1.y,5,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle=HANDLE_FILL||_TC.base; ctx.strokeStyle=col; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.arc(h1p.x,h1p.y,7,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(h2p.x,h2p.y,7,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.save(); ctx.fillStyle=col+'99'; ctx.font='600 7px "JetBrains Mono"';
-  ctx.fillText(`h1 (${h1[0].toFixed(2)}, ${h1[1].toFixed(2)})`, h1p.x+10, h1p.y+11);
-  ctx.fillText(`h2 (${h2[0].toFixed(2)}, ${h2[1].toFixed(2)})`, h2p.x+10, h2p.y-6);
+  strokeCurve();
+  _arm(p0,h1p,hc); _arm(p1,h2p,hc);
+  ctx.fillStyle=hc;
+  [p0,p1].forEach(p => { ctx.beginPath(); CURVE ? ctx.rect(p.x-3.5,p.y-3.5,7,7) : ctx.arc(p.x,p.y,5,0,Math.PI*2); ctx.fill(); });
+  _knob(h1p,7,hc); _knob(h2p,7,hc);
+  ctx.save(); ctx.fillStyle=hc+'99'; ctx.font='500 9px Monaspace,monospace';
+  const tag=(h,p,up)=>{ const t=`${h[0].toFixed(2)}, ${h[1].toFixed(2)}`, w=ctx.measureText(t).width, y=p.y+(up?-12:18);
+    ctx.fillText(t, Math.max(2,Math.min(CS-w-2,p.x-w/2)), y<10 ? p.y+18 : (y>CS-3 ? p.y-12 : y)); };
+  tag(h1,h1p,false); tag(h2,h2p,true);
   ctx.restore();
-  if (okfActive) drawOKFHandles(col);
+  if (okfActive) drawOKFHandles(hc);
+}
+function _arm(a,b,hc) {
+  ctx.strokeStyle=hc+(CURVE?'99':'55'); ctx.lineWidth=1; ctx.setLineDash(CURVE?[]:[4,3]);
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.setLineDash([]);
+}
+function _knob(p,r,hc) {
+  ctx.fillStyle=HANDLE_FILL||_TC.base; ctx.strokeStyle=hc; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  if (CURVE) { ctx.fillStyle=hc; ctx.beginPath(); ctx.arc(p.x,p.y,r*.32,0,Math.PI*2); ctx.fill(); }
+}
+// Overkeyframe segments as bezier control points, by the same rule
+// core/curve_engine.py's apply_overframe() writes them: the outer handles h1/h2
+// are positions on the whole curve, and a point's own handles are offsets
+// measured in the length of the segment they lead into.
+function _okfSegments(pts=okfPoints, a1=h1, a2=h2) {
+  const p=[{t:0,v:0},...[...pts].sort((a,b)=>a.t-b.t),{t:1,v:1}], out=[];
+  for (let i=0;i<p.length-1;i++) {
+    const a=p[i], b=p[i+1], dt=b.t-a.t, dv=b.v-a.v;
+    out.push({a, b,
+      c1: i===0 ? a1 : [a.t+a.rh[0]*dt, a.v+a.rh[1]*dv],
+      c2: i===p.length-2 ? a2 : [b.t+b.lh[0]*dt, b.v+b.lh[1]*dv]});
+  }
+  return out;
 }
 function drawOKFPath() {
-  const sorted=[...okfPoints].sort((a,b)=>a.t-b.t);
-  const all=[{t:0,v:0,lh:null,rh:h1},...sorted.map(p=>({t:p.t,v:p.v,lh:p.lh,rh:p.rh})),{t:1,v:1,lh:h2,rh:null}];
-  ctx.moveTo(...Object.values(toPx(0,0)));
-  for (let i=0; i<all.length-1; i++) {
-    const a=all[i], b=all[i+1], sdt=b.t-a.t, sdv=b.v-a.v;
-    const c1=toPx(a.t+(a.rh?a.rh[0]:0)*sdt, a.v+(a.rh?a.rh[1]:0)*sdv);
-    const c2=toPx(b.t+(b.lh?b.lh[0]:0)*sdt, b.v+(b.lh?b.lh[1]:0)*sdv);
-    ctx.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,...Object.values(toPx(b.t,b.v)));
-  }
+  _okfSegments().forEach(s => {
+    const c1=toPx(...s.c1), c2=toPx(...s.c2), e=toPx(s.b.t,s.b.v);
+    ctx.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,e.x,e.y);
+  });
 }
-function drawOKFHandles(col) {
+/** Where a point's two handles are, for drawing and for the mouse. */
+function _okfHandles(pt) {
+  const segs=_okfSegments(), i=segs.findIndex(s=>s.b===pt);
+  return {l:segs[i].c2, r:segs[i+1].c1, into:segs[i], out:segs[i+1]};
+}
+function drawOKFHandles(hc) {
   okfPoints.forEach(pt => {
-    const pp=toPx(pt.t,pt.v), lhp=toPx(pt.t+pt.lh[0],pt.v+pt.lh[1]), rhp=toPx(pt.t+pt.rh[0],pt.v+pt.rh[1]);
-    ctx.strokeStyle='#c4a7e766'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.moveTo(lhp.x,lhp.y); ctx.lineTo(pp.x,pp.y); ctx.lineTo(rhp.x,rhp.y); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle=HANDLE_FILL||_TC.base; ctx.strokeStyle='#c4a7e7'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.arc(pp.x,pp.y,7,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(lhp.x,lhp.y,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(rhp.x,rhp.y,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    const pp=toPx(pt.t,pt.v), h=_okfHandles(pt), l=toPx(...h.l), rr=toPx(...h.r);
+    _arm(pp,l,hc); _arm(pp,rr,hc); _knob(pp,7,hc); _knob(l,5,hc); _knob(rr,5,hc);
   });
 }
 
@@ -3374,8 +3574,8 @@ function hitTest(px, py) {
   if (okfActive) for (let i=0; i<okfPoints.length; i++) {
     const pt=okfPoints[i];
     if (d2(p,toPx(pt.t,pt.v))<HR2)                            return `of:${i}`;
-    if (d2(p,toPx(pt.t+pt.lh[0],pt.v+pt.lh[1]))<HR2)         return `oflh:${i}`;
-    if (d2(p,toPx(pt.t+pt.rh[0],pt.v+pt.rh[1]))<HR2)         return `ofrh:${i}`;
+    if (d2(p,toPx(..._okfHandles(pt).l))<HR2)         return `oflh:${i}`;
+    if (d2(p,toPx(..._okfHandles(pt).r))<HR2)         return `ofrh:${i}`;
   }
   if (isLabs() && seqActiveFlatIdx>=0) {
     const entry=_seqBoundsCache[seqActiveFlatIdx];
@@ -3433,8 +3633,14 @@ function _processDrag(px, py, shiftKey) {
       }
     }
     else if (dragging.startsWith('of:'))   { const i=+dragging.split(':')[1]; okfPoints[i].t=Math.max(0.01,Math.min(0.99,t)); okfPoints[i].v=v; }
-    else if (dragging.startsWith('oflh:')) { const i=+dragging.split(':')[1],pt=okfPoints[i]; pt.lh=[t-pt.t,v-pt.v]; if(pt.tangent==='smooth')pt.rh=[-pt.lh[0],-pt.lh[1]]; }
-    else if (dragging.startsWith('ofrh:')) { const i=+dragging.split(':')[1],pt=okfPoints[i]; pt.rh=[t-pt.t,v-pt.v]; if(pt.tangent==='smooth')pt.lh=[-pt.rh[0],-pt.rh[1]]; }
+    else if (dragging.startsWith('oflh:') || dragging.startsWith('ofrh:')) {
+      const pt=okfPoints[+dragging.split(':')[1]], left=dragging.startsWith('oflh'), h=_okfHandles(pt);
+      const own=left?h.into:h.out, other=left?h.out:h.into, len=s=>[(s.b.t-s.a.t)||1e-6, s.b.v-s.a.v];
+      const scale=(d,[dt,dv])=>[d[0]/dt, Math.abs(dv)<1e-3 ? 0 : d[1]/dv];
+      const dx=left?Math.min(0,t-pt.t):Math.max(0,t-pt.t), d=[dx,v-pt.v];
+      pt[left?'lh':'rh']=scale(d,len(own));
+      if (pt.tangent!=='broken') pt[left?'rh':'lh']=scale([-d[0],-d[1]],len(other));
+    }
     else if (dragging.startsWith('seqkf:')) {
       const i=+dragging.split(':')[1];
       const entry=_seqBoundsCache[seqActiveFlatIdx];
@@ -3606,7 +3812,7 @@ function renderSeqParamControls() {
     if (seg.kind === 'flat') { row.innerHTML = ''; continue; }
     if (!seg.params) seg.params = {};
     const schema = QQQ_PARAM_SCHEMA[seg.mode] || [];
-    const color = MODE_COLORS[seg.mode] || '#9ccfd8';
+    const color = MODE_COLORS[seg.mode] || '#f4f4f5';
     if (!schema.length) { row.innerHTML = ''; continue; }
     let html = '';
     schema.forEach(p => {
@@ -3647,7 +3853,7 @@ function syncSeqUI() {
     const card = $('seq-card-'+i);
     const tools = $('seq-flat-tools-'+i);
     if (sel) sel.value = seg.kind === 'flat' ? 'flat' : (seg.mode || 'easing');
-    const color = seg.kind === 'flat' ? '#e0def4' : (MODE_COLORS[seg.mode] || '#9ccfd8');
+    const color = seg.kind === 'flat' ? '#f4f4f5' : (MODE_COLORS[seg.mode] || '#f4f4f5');
     if (card) card.style.borderColor = color + '66';
     if (tools) tools.style.display = seg.kind === 'flat' ? '' : 'none';
   }
@@ -3718,11 +3924,11 @@ function _seqEvalSegment(seg, localFracs) {
 }
 
 let _seqBoundsCache = [];
-function _seqBuildLookup() {
-  const segs = seqSegments.filter(s => s);
+function _seqBuildLookup(list=seqSegments, reversed=seqReverseOut, keep=true) {
+  const segs = list.filter(s => s);
   const n = segs.length;
-  const out = new Array(LN + 1).fill(0);
-  _seqBoundsCache = [];
+  const out = new Array(LN + 1).fill(0), bounds = [];
+  if (keep) _seqBoundsCache = bounds;
   if (!n) return out;
   let runningV0 = 0;
   for (let si=0; si<n; si++) {
@@ -3740,10 +3946,10 @@ function _seqBuildLookup() {
     if (isLast || seg.kind !== 'flat') scaled[scaled.length - 1] = targetV1;
     for (let k=0;k<scaled.length;k++) out[i0 + k] = scaled[k];
     runningV0 = scaled[scaled.length - 1];
-    _seqBoundsCache.push({i0, i1, v0: scaled[0], v1: scaled[scaled.length-1], seg});
+    bounds.push({i0, i1, v0: scaled[0], v1: scaled[scaled.length-1], seg});
   }
   out[0] = 0; out[LN] = 1;
-  if (seqReverseOut) {
+  if (reversed) {
     const mirrored = new Array(LN + 1);
     for (let i=0;i<=LN;i++) mirrored[i] = 0 + 1 - out[LN - i];
     mirrored[0] = 0; mirrored[LN] = 1;
@@ -3810,7 +4016,7 @@ function renderQqqPreviewControls() {
     const slot = qqqSlots[i];
     if (!slot.params) slot.params = {};
     const active = Number(slot.weight) > 0 && !!slot.mode;
-    const color = slot.mode ? (MODE_COLORS[slot.mode] || '#9ccfd8') : 'var(--border)';
+    const color = slot.mode ? (MODE_COLORS[slot.mode] || '#f4f4f5') : 'var(--border)';
     if (card) {
       card.classList.toggle('dim', !active);
       card.style.borderColor = slot.mode ? color + '66' : '';
@@ -3955,7 +4161,8 @@ function setResReverse(rev) { resReverse=rev; syncResSliders(); pushState(); }
 function onCtx(e) {
   e.preventDefault(); e.stopPropagation();
   const m = $('ctx-menu');
-  m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; m.classList.remove('open'); requestAnimationFrame(()=>m.classList.add('open'));
+  m.style.left=e.clientX+'px'; m.style.top=e.clientY+'px'; m.classList.remove('open'); requestAnimationFrame(()=>{ m.classList.add('open');
+    m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-4))+'px'; m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-4))+'px'; });
   $('ctx-os').textContent  = `Overshoot: ${overshoot?'ON':'OFF'}`;
   $('ctx-os').classList.toggle('active', overshoot);
   $('ctx-mag').textContent = `Magnet: ${magnetEnabled?'ON':'OFF'}`;
@@ -3966,10 +4173,22 @@ function toggleOvershoot()  { overshoot=!overshoot; $('zoom-hint').style.display
 function toggleMagnet()     { magnetEnabled=!magnetEnabled; closeCtx(); }
 function flipCurve()        { h1=[h1[0],1-h1[1]]; h2=[h2[0],1-h2[1]]; pushState(); }
 function flipH()            { [h1,h2]=[[1-h2[0],h2[1]],[1-h1[0],h1[1]]]; pushState(); }
-const _DIR_MODES = new Set(['spring','elastic','bounce','catenary','pulse','noise','resonance']);
+const _DIR_MODES = new Set(['elastic','bounce','catenary','pulse','noise','resonance','steps','labs']);
+const _CAN_FLIP  = new Set([..._DIR_MODES,'easing','overframe']);   // a spring or a blend has no other direction
 
 function flipAll() {
-  if (_DIR_MODES.has(mode)) { setBounceDir(bounceDir==='ceiling'?'floor':'ceiling'); return; }
+  const dir = {
+    bounce:    () => setBounceDir(bounceDir==='ceiling'?'floor':'ceiling'),
+    elastic:   () => setElasticDir(elDirection==='in'?'out':'in'),
+    catenary:  () => setCatReverse(!catReverse),
+    pulse:     () => setPulseReverse(!pulseReverse),
+    noise:     () => setNoiseReverse(!noiseReverse),
+    resonance: () => setResReverse(!resReverse),
+    steps:     () => setStepsFromStart(!stepsFromStart),
+    labs:      () => toggleSeqReverse(),
+  }[mode];
+  if (dir) { dir(); return; }
+  if (!_CAN_FLIP.has(mode)) return;
   // True curve invert: reflect both handles through the center (0.5,0.5) —
   // flips horizontal (t) AND vertical (v) — AND swap h1/h2, since after
   // flipping, the handle that used to sit near the curve's start must now
@@ -3979,6 +4198,7 @@ function flipAll() {
   const oh1=h1, oh2=h2;
   h1=[1-oh2[0],1-oh2[1]];
   h2=[1-oh1[0],1-oh1[1]];
+  okfPoints=okfPoints.map(p=>({...p, t:1-p.t, v:1-p.v, lh:[-p.rh[0],-p.rh[1]], rh:[-p.lh[0],-p.lh[1]]})).sort((a,b)=>a.t-b.t);
   pushState();
 }
 function resetCurve() {
@@ -3989,7 +4209,8 @@ function resetCurve() {
   catA=0.8; catReverse=false;
   pulseOmega1=8.0; pulseOmega2=2.0; pulseN=4.0; pulseReverse=false;
   noiseFreq=2.0; noiseAmp=0.5; noiseSeed=42; noiseReverse=false;
-  resGamma=2.0; resOmega=8.0; resOmega0=8.0; resReverse=false;
+  resGamma=0.8; resOmega=8.0; resOmega0=8.0; resReverse=false;
+  stepsN=8; stepsFromStart=false; syncStepsSliders();
   _physFlipped=false;
   syncSpringSliders(); syncElasticSliders();
   syncBounceSliders(); syncCatenarySliders(); syncPulseSliders();
@@ -4032,12 +4253,12 @@ function _initPreview() {
 function _cacheBoxSize() { const cv=$('prev-canvas'); if(cv&&cv.offsetWidth>0)_initPreview(); }
 function setCubes(v, idx) {
   if (!_pvCtx||!_pvW) return;
-  const W=_pvW, H=W, col=MODE_COLORS[mode]||'#9ccfd8';
+  const W=_pvW, H=W, col=curveColor(mode), ink=CURVE?_CSS_DEFAULTS['--muted']:col+'66';
   const vc=Math.max(-.6,Math.min(1.5,v));
   _pvCtx.clearRect(0,0,W,H);
   const half=W/2, cs=Math.max(5,Math.round(W*0.08)), pad=8, range=half-2*pad-cs;
   const fz=Math.max(4,Math.round(W*0.036));
-  _pvCtx.font=`500 ${fz}px Monaspace,monospace`; _pvCtx.textBaseline='top'; _pvCtx.fillStyle=col+'66'; _pvCtx.textAlign='left';
+  _pvCtx.font=`500 ${fz}px Monaspace,monospace`; _pvCtx.textBaseline='top'; _pvCtx.fillStyle=ink; _pvCtx.textAlign='left';
   _pvCtx.fillText('Position X',4,4); _pvCtx.fillText('Position Y',half+4,4);
   _pvCtx.fillText('Rotation',4,half+4);
   _pvCtx.fillText(_squashStretchPreviewActive() ? 'Squash & Stretch' : 'Scale', half+4, half+4);
@@ -4066,7 +4287,7 @@ function setCubes(v, idx) {
   } else {
     shape(half+half/2,             half+half/2,    cs*Math.max(0.08,0.25+vc*0.55));
   }
-  _pvCtx.strokeStyle=col+'18'; _pvCtx.lineWidth=1; _pvCtx.beginPath();
+  _pvCtx.strokeStyle=CURVE?_TC.border:col+'18'; _pvCtx.lineWidth=1; _pvCtx.beginPath();
   _pvCtx.moveTo(half,0); _pvCtx.lineTo(half,H); _pvCtx.moveTo(0,half); _pvCtx.lineTo(W,half); _pvCtx.stroke();
 }
 function _squashStretchPreviewActive() {
@@ -4084,49 +4305,70 @@ function _squashInvertOn() {
 const _gridResizeObs = new ResizeObserver(() => {
   clearTimeout(_cardRedrawTimer);
   _cardRedrawTimer = setTimeout(() => {
-    document.querySelectorAll('#preset-grid .pcard').forEach(card => {
-      if (card.style.display==='none') return;
-      const cv=card.querySelector('.card-cv'), idx=+card.dataset.idx;
-      if (cv && allPresets[idx]) drawCard(cv, allPresets[idx]);
-    });
+    _paintCards();
   }, 180);
 });
 function renderPresets(p) {
   console.log('[Presets] renderPresets called — count=' + (p?p.length:0) + ' mode=' + mode);
+  // Follow the selected preset by name: its position changes on sort and delete.
+  const keep = (selIdx>=0 && allPresets[selIdx]) ? allPresets[selIdx] : null;
   allPresets = p;
   const g = $('preset-grid'); g.innerHTML='';
-  const _prevSel=selIdx; selIdx=-1;
+  selIdx = keep ? allPresets.findIndex(q => q.name===keep.name && q.library===keep.library) : -1; _shownSel = selIdx;
+  const top = $('preset-scroll').scrollTop;
   _gridResizeObs.disconnect(); _gridResizeObs.observe(g);
   const frag=document.createDocumentFragment();
   allPresets.forEach((pr,i) => frag.appendChild(makeCard(pr,i)));
   g.appendChild(frag);
   filterPresets($('preset-search').value);
-  if (_prevSel>=0 && _prevSel<allPresets.length) { selIdx=_prevSel; _applySelectionVisual(_prevSel); }
-  else _syncDeleteBtn();
+  $('preset-scroll').scrollTop = top; _syncDeleteBtn();
   console.log('[Presets] renderPresets finished — grid now has ' + g.children.length + ' card(s)');
 }
+function _gridHint(q) {
+  let el=$('preset-empty');
+  if (!el) { el=document.createElement('div'); el.id='preset-empty'; $('preset-scroll').appendChild(el); }
+  const shown=[...document.querySelectorAll('#preset-grid .pcard')].some(c=>c.style.display!=='none');
+  el.textContent = shown ? '' : q ? `No preset matches "${q}".` : 'No presets here yet. Shape a curve, then press Save curve.';
+}
 function filterPresets(q) {
-  q=q.toLowerCase(); selIdx=-1;
+  q=q.toLowerCase();
   document.querySelectorAll('#preset-grid .pcard').forEach(card => {
     const idx=+card.dataset.idx, p=allPresets[idx];
     card.style.display=(!q||(p&&p.name.toLowerCase().includes(q)))?'':'none';
+    if (card.style.display && idx===selIdx) { selIdx=-1; _applySelectionVisual(-1); }   // never delete what is out of sight
+  });
+  _gridHint(q);
+}
+function _styleCard(card, preset, active) {
+  const col=MODE_COLORS[(preset||{}).library]||DEFAULT_MODE_COLOR, nm=card.querySelector('.card-nm'), sep=card.querySelector('.card-sep');
+  card.classList.toggle('sel',active);
+  card.style.borderColor = CURVE ? (active?CURVE.handle:'') : (active?col:col+'66');
+  nm.style.color         = CURVE ? (active?CURVE.handle:'') : (active?col:col+'cc');
+  sep.style.background   = CURVE ? '' : col+'33';
+}
+function _paintCards(only) {
+  document.querySelectorAll('#preset-grid .pcard').forEach(card => {
+    const i=+card.dataset.idx, p=allPresets[i]; if (!p || (only && !only.includes(i))) return;
+    _styleCard(card, p, i===selIdx);
+    if (card.style.display!=='none') drawCard(card.querySelector('.card-cv'), p, i===selIdx);
   });
 }
 function makeCard(preset, idx) {
   const card=document.createElement('div'); card.className='pcard'; card.dataset.idx=idx;
-  const col=MODE_COLORS[preset.library]||'#26233a'; card.style.borderColor=col+'66';
+  
   const wrap=document.createElement('div'); wrap.className='card-wrap';
   const cv=document.createElement('canvas'); cv.className='card-cv'; wrap.appendChild(cv);
-  const sep=document.createElement('div'); sep.className='card-sep'; sep.style.background=col+'33';
-  const nm=document.createElement('div'); nm.className='card-nm'; nm.textContent=preset.name; nm.style.color=col+'cc';
+  const sep=document.createElement('div'); sep.className='card-sep';
+  const nm=document.createElement('div'); nm.className='card-nm'; nm.textContent=preset.name; nm.title=preset.name;
   card.appendChild(wrap); card.appendChild(sep); card.appendChild(nm);
+  _styleCard(card, preset, idx===selIdx);
   card.addEventListener('click', () => selectPreset(idx));
   card.addEventListener('dblclick', () => { selectPreset(idx); applyWithModifiers({}); });
   card.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); selectPreset(idx); _openPresetCtx(e.clientX, e.clientY); });
   requestAnimationFrame(() => drawCard(cv, preset));
   return card;
 }
-function drawCard(cv, preset) {
+function drawCard(cv, preset, active=false) {
   const w=cv.offsetWidth||90, h=cv.offsetHeight||70, dpr=window.devicePixelRatio||1;
   const pxW=Math.round(w*dpr), pxH=Math.round(h*dpr);
   const x=cv.getContext('2d'); if(!x)return;
@@ -4134,63 +4376,43 @@ function drawCard(cv, preset) {
   // (which clears it) when dimensions actually changed; otherwise reuse it.
   if (cv.width!==pxW || cv.height!==pxH) { cv.width=pxW; cv.height=pxH; }
   x.setTransform(dpr,0,0,dpr,0,0);
-  const mg=4, cw=w-2*mg, ch=h-2*mg, col=MODE_COLORS[preset.library]||'#9ccfd8';
+  const mg=4, cw=w-2*mg, ch=h-2*mg, col=CURVE?(active?CURVE.handle:'#a6a6ad'):(MODE_COLORS[preset.library]||DEFAULT_MODE_COLOR);
   x.clearRect(0,0,w,h);
-  x.strokeStyle=_TC.overlay; x.lineWidth=0.5;
-  for (let i=0;i<=4;i++) { x.beginPath();x.moveTo(mg+i*cw/4,mg);x.lineTo(mg+i*cw/4,mg+ch);x.stroke(); x.beginPath();x.moveTo(mg,mg+i*ch/4);x.lineTo(mg+cw,mg+i*ch/4);x.stroke(); }
-  x.strokeStyle=_TC.border; x.lineWidth=1.2;
-  x.beginPath();x.moveTo(mg+cw/2,mg);x.lineTo(mg+cw/2,mg+ch);x.stroke();
-  x.beginPath();x.moveTo(mg,mg+ch/2);x.lineTo(mg+cw,mg+ch/2);x.stroke();
-  x.strokeStyle=col+'33'; x.lineWidth=0.8; x.strokeRect(mg,mg,cw,ch);
-  if (['spring','elastic','bounce','catenary','pulse','noise','resonance'].includes(preset.library)) {
-    const params=preset.params||{}, N=60;
-    x.strokeStyle=col; x.lineWidth=1.8; x.beginPath();
-    if (preset.library==='spring') {
-      const z=params.zeta||0.3, w=params.omega_n||8.0;
-      const tS=4.6/(Math.max(0.01,z)*Math.max(0.1,w)), yMax=1.5;
-      for(let i=0;i<=N;i++){const tr=i/N*tS,val=evalSpring(tr,z,w);const px=mg+i/N*cw,py=(mg+ch)-(val/yMax)*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='elastic') {
-      const a=params.amplitude||1.0,p=params.period||0.3,yMin=-1.2,yRng=2.5;
-      const efn=params.direction==='out'?evalElasticOut:evalElastic;
-      for(let i=0;i<=N;i++){const val=efn(i/N,a,p);const px=mg+i/N*cw,py=(mg+ch)-((val-yMin)/yRng)*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='bounce') {
-      const g=params.gamma||4,om=params.omega||6,fl=params.direction==='floor';
-      for(let i=0;i<=N;i++){let v=evalBounceJs(i/N,g,om);if(fl)v=1-v;const px=mg+i/N*cw,py=(mg+ch)-v*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='catenary') {
-      let arr=[];for(let i=0;i<=N;i++)arr.push(evalCatenaryJs(i/N,params.a||1));
-      if(params.reverse)arr=arr.slice().reverse().map(v=>1-v);
-      for(let i=0;i<=N;i++){const px=mg+i/N*cw,py=(mg+ch)-arr[i]*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='pulse') {
-      const o1=params.omega1||8,o2=params.omega2||2,pn=params.n||4;
-      const raw=[];for(let i=0;i<=N;i++)raw.push(Math.sin(o1*Math.PI*i/N)*Math.pow(Math.abs(Math.sin(o2*Math.PI*i/N)),pn));
-      const rmin=Math.min(...raw),rmax=Math.max(...raw),rng2=(rmax-rmin)||1;
-      let arr=[];for(let i=0;i<=N;i++)arr.push((raw[i]-rmin)/rng2);
-      if(params.reverse)arr=arr.slice().reverse().map(v=>1-v);
-      for(let i=0;i<=N;i++){const px=mg+i/N*cw,py=(mg+ch)-arr[i]*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='noise') {
-      let vals=_evalNoiseCurve(N,params.freq||2,params.amp||0.5,params.seed||42);
-      if(params.reverse)vals=vals.slice().reverse().map(v=>1-v);
-      for(let i=0;i<=N;i++){const px=mg+i/N*cw,py=(mg+ch)-vals[i]*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    } else if (preset.library==='resonance') {
-      const g=params.gamma||2,om=params.omega||8,om0=params.omega0||8;
-      const raw=[];for(let i=0;i<=N;i++){const t=i/N,den=Math.abs(om0**2-om**2),A=Math.min(1/Math.max(den,0.5),5),B=-A;raw.push(A*Math.cos(om*t)+B*Math.exp(-g*t)*Math.cos(om0*t));}
-      const rmin=Math.min(...raw),rmax=Math.max(...raw),rng2=(rmax-rmin)||1;
-      let arr=[];for(let i=0;i<=N;i++)arr.push((raw[i]-rmin)/rng2);
-      if(params.reverse)arr=arr.slice().reverse().map(v=>1-v);
-      for(let i=0;i<=N;i++){const px=mg+i/N*cw,py=(mg+ch)-arr[i]*ch;i===0?x.moveTo(px,py):x.lineTo(px,py);}
-    }
-    x.stroke(); return;
+  if (!CURVE) {
+    x.strokeStyle=_TC.overlay; x.lineWidth=0.5;
+    for (let i=0;i<=4;i++) { x.beginPath();x.moveTo(mg+i*cw/4,mg);x.lineTo(mg+i*cw/4,mg+ch);x.stroke(); x.beginPath();x.moveTo(mg,mg+i*ch/4);x.lineTo(mg+cw,mg+i*ch/4);x.stroke(); }
+    x.strokeStyle=_TC.border; x.lineWidth=1.2;
+    x.beginPath();x.moveTo(mg+cw/2,mg);x.lineTo(mg+cw/2,mg+ch);x.stroke();
+    x.beginPath();x.moveTo(mg,mg+ch/2);x.lineTo(mg+cw,mg+ch/2);x.stroke();
+    x.strokeStyle=col+'33'; x.lineWidth=0.8; x.strokeRect(mg,mg,cw,ch);
   }
-  const ph1=preset.h1||[0.42,0], ph2=preset.h2||[0.58,1];
-  function tp(t,v){return{x:mg+t*cw,y:(mg+ch)-v*ch};}
-  const s=tp(0,0),e=tp(1,1),c1=tp(...ph1),c2=tp(...ph2);
-  x.strokeStyle=col; x.lineWidth=1.8;
-  x.beginPath();x.moveTo(s.x,s.y);x.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,e.x,e.y);x.stroke();
+  // The same samples the editor draws, scaled so that an overshoot stays inside.
+  const vals=_presetSamples(preset), lo=Math.min(0,...vals), hi=Math.max(1,...vals);
+  const pad=CURVE?Math.round(w*.13):0, X=i=>mg+pad+i/(vals.length-1)*(cw-2*pad), Y=v=>mg+ch-pad-(v-lo)/(hi-lo)*(ch-2*pad);
+  x.strokeStyle=col; x.lineWidth=CURVE?(active?2:1.5):1.8; x.lineJoin='round'; x.beginPath();
+  vals.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v))); x.stroke();
+  if (CURVE && active) { x.fillStyle=CURVE.color; x.beginPath(); x.arc(X(vals.length-1),Y(vals[vals.length-1]),3,0,Math.PI*2); x.fill(); }
+}
+function _presetSamples(p) {
+  const pr=p.params||{};
+  if (p.library==='???')  return _qqqBlendLookup(pr.slots||[]);
+  if (p.library==='labs') return _seqBuildLookup(pr.segments||[], !!pr.reverse, false);
+  if (p.library && p.library!=='easing' && p.library!=='overframe') return _qqqSlotLookup(p.library, pr);
+  const a=p.h1||[0.42,0], b=p.h2||[0.58,1], pts=p.library==='overframe'&&p.overframe_points||[];
+  const segs=pts.length?_okfSegments(pts,a,b):null, out=[];
+  for (let i=0;i<=64;i++) out.push(segs?_okfAt(segs,i/64):evalBz(i/64,a[0],a[1],b[0],b[1]));
+  return out;
 }
 function selectPreset(idx) {
   selIdx=idx; const p=allPresets[idx]; if(!p)return;
   h1=[...(p.h1||[0.42,0])]; h2=[...(p.h2||[0.58,1])];
-  if (p.overframe_points) okfPoints=p.overframe_points.map(pt=>({...pt}));
+  // Handles above 1 or below 0 (the "back" curves) would sit off the canvas.
+  const out=v=>v<-.001||v>1.001, wide=['easing','overframe'].includes(p.library||'easing') && [h1,h2].some(h=>out(h[0])||out(h[1]));
+  if (wide) { overshoot=true; viewZoom=Math.max(1, ...[h1,h2].map(h=>Math.abs(h[1]-.5)*2.05)); }
+  else if (overshoot) { overshoot=false; viewZoom=1; }
+  $('zoom-hint').style.display=overshoot?'block':'none'; $('zoom-hint').textContent=`zoom ${viewZoom.toFixed(1)}×`;
+  if (p.library==='overframe') okfPoints=(p.overframe_points||[]).map(pt=>({t:pt.t, v:pt.v, lh:[...(pt.lh||[-.1,0])], rh:[...(pt.rh||[.1,0])], tangent:pt.tangent||'smooth'}));
+  if (p.library==='overframe' && okfPoints.length) { curTangent=okfPoints[0].tangent; ['smooth','broken','sym'].forEach(m=>$('tang-'+m).classList.toggle('active',m===curTangent)); }
   if (isSpring()  && p.params) { if(p.params.zeta!=null)physZeta=p.params.zeta; if(p.params.omega_n!=null)physOmegaN=p.params.omega_n; syncSpringSliders(); }
   if (isElastic() && p.params) { if(p.params.amplitude!=null)elAmp=p.params.amplitude; if(p.params.period!=null)elPeriod=p.params.period; if(p.params.direction)elDirection=p.params.direction; syncElasticSliders(); }
   if (isBounce()  && p.params) { if(p.params.gamma!=null)bounceGamma=p.params.gamma; if(p.params.omega!=null)bounceOmega=p.params.omega; if(p.params.direction)bounceDir=p.params.direction; syncBounceSliders(); }
@@ -4199,21 +4421,16 @@ function selectPreset(idx) {
   if (isNoise()   && p.params) { if(p.params.freq!=null)noiseFreq=p.params.freq; if(p.params.amp!=null)noiseAmp=p.params.amp; if(p.params.seed!=null)noiseSeed=p.params.seed; if(p.params.reverse!=null)noiseReverse=!!p.params.reverse; syncNoiseSliders(); }
   if (isResonance()&&p.params) { if(p.params.gamma!=null)resGamma=p.params.gamma; if(p.params.omega!=null)resOmega=p.params.omega; if(p.params.omega0!=null)resOmega0=p.params.omega0; if(p.params.reverse!=null)resReverse=!!p.params.reverse; syncResSliders(); }
   if (isSteps()    && p.params) { if(p.params.n_steps!=null)stepsN=p.params.n_steps; if(p.params.from_start!=null)stepsFromStart=!!p.params.from_start; syncStepsSliders(); }
-  setLibrary(p.library||'easing'); pushState();
-  document.querySelectorAll('.pcard').forEach(c => {
-    const ci=+c.dataset.idx, active=ci===idx, pc=MODE_COLORS[(allPresets[ci]||{}).library]||'#26233a';
-    c.classList.toggle('sel',active); c.style.borderColor=active?pc:pc+'66';
-    c.querySelector('.card-nm').style.color=active?pc:pc+'cc';
-    if (active) {
-      _syncDeleteBtn();
-      c.classList.remove('sel-anim'); void c.offsetWidth; c.classList.add('sel-anim');
-      c.addEventListener('animationend',()=>c.classList.remove('sel-anim'),{once:true});
-    }
-  });
+  if (isQqq()  && p.params && p.params.slots)    { qqqSlots=JSON.parse(JSON.stringify(p.params.slots)); syncQqqSliders(); }
+  if (isLabs() && p.params && p.params.segments) { seqSegments=JSON.parse(JSON.stringify(p.params.segments)); seqReverseOut=!!p.params.reverse; syncSeqUI(); }
+  pushState();
+  _applySelectionVisual(idx);
+  const c=document.querySelector('.pcard.sel');
+  if (c) { c.classList.remove('sel-anim'); void c.offsetWidth; c.classList.add('sel-anim'); c.addEventListener('animationend',()=>c.classList.remove('sel-anim'),{once:true}); }
 }
 function saveCurrentPreset() {
   showDlg('Preset name:', '', n => {
-    if (!backend) { console.log('[Preset-Save-JS] backend is not defined — cannot save'); return; }
+    if (!backend) return;
     const p={name:n, library:mode, h1:[...h1], h2:[...h2]};
     if (isSpring())    p.params={zeta:physZeta, omega_n:physOmegaN};
     if (isElastic())   p.params={amplitude:elAmp, period:elPeriod, direction:elDirection};
@@ -4222,12 +4439,30 @@ function saveCurrentPreset() {
     if (isPulse())     p.params={omega1:pulseOmega1, omega2:pulseOmega2, n:pulseN, reverse:pulseReverse};
     if (isNoise())     p.params={freq:noiseFreq, amp:noiseAmp, seed:noiseSeed, reverse:noiseReverse};
     if (isResonance()) p.params={gamma:resGamma, omega:resOmega, omega0:resOmega0, reverse:resReverse};
-    if (isSteps())      p.params={n_steps:stepsN, from_start:stepsFromStart};
-    console.log('[Preset-Save-JS] calling backend.save_preset name='+n+' library='+mode);
-    backend.save_preset(JSON.stringify(p));
+    if (isSteps())     p.params={n_steps:stepsN, from_start:stepsFromStart};
+    if (isOverframe()) p.overframe_points=okfPoints;
+    if (isQqq())       p.params={slots:qqqSlots};
+    if (isLabs())      p.params={segments:seqSegments, reverse:seqReverseOut};
+    const save=()=>backend.save_preset(JSON.stringify(p));
+    if (library===mode && allPresets.some(q=>q.name===n)) showConfirm(`Replace "${n}"?`, 'A preset with this name already exists.', save, 'Replace');
+    else save();
   });
 }
-function deleteSelectedPreset() { console.log('[Preset-Delete-JS] deleteSelectedPreset called, selIdx='+selIdx); if(selIdx>=0&&backend) backend.delete_preset(selIdx); }
+let _deleted=null, _undoTimer=null;
+function deleteSelectedPreset() {
+  if (selIdx<0 || !backend || !allPresets[selIdx]) return;
+  _deleted={preset:allPresets[selIdx], idx:selIdx};
+  backend.delete_preset(selIdx);
+  selIdx=-1;
+  setStatus(`Deleted ${_deleted.preset.name}`, 'var(--text)', true);
+  $('btn-undo-del').style.display='';
+  clearTimeout(_undoTimer); _undoTimer=setTimeout(_hideUndo, 10000);
+}
+function _hideUndo() { clearTimeout(_undoTimer); _deleted=null; $('btn-undo-del').style.display='none'; }
+function undoDelete() {
+  if (_deleted && backend) backend.restore_preset(JSON.stringify(_deleted.preset), _deleted.idx);
+  _hideUndo();
+}
 
 const _SCAN_SVG = '<svg style=\"width:14px;height:14px;vertical-align:middle;margin-right:4px;flex-shrink:0\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M11 1H9v2h2v2H5v2H3v10h2v2h2v-2H5V7h6v2H9v2h2V9h2V7h2V5h-2V3h-2zm8 4h-2v2h2v10h-6v-2h2v-2h-2v2h-2v2H9v2h2v2h2v2h2v-2h-2v-2h6v-2h2V7h-2z\"/></svg>';
 
@@ -4257,9 +4492,8 @@ function _presetCtxRename() {
   if(selIdx<0||!allPresets[selIdx]) return;
   showDlg('Rename preset', allPresets[selIdx].name||'', newName=>{
     if(!newName||!newName.trim()||!backend) return;
-    const updated=Object.assign({},allPresets[selIdx],{name:newName.trim()});
-    backend.save_preset(JSON.stringify(updated));
-    backend.delete_preset(selIdx);
+    backend.rename_preset(selIdx, newName.trim());
+    allPresets[selIdx] = {...allPresets[selIdx], name:newName.trim()};   // keeps it selected
   });
 }
 function _presetCtxDuplicate() {
@@ -4295,12 +4529,9 @@ function presetOptsSortZA(){_closePOMenu();if(!backend||!allPresets.length)retur
 function presetOptsExport(){_closePOMenu();if(backend&&backend.export_presets_dialog)backend.export_presets_dialog();}
 function presetOptsImport(){_closePOMenu();if(backend&&backend.import_presets_dialog)backend.import_presets_dialog();}
 function _syncDeleteBtn() { const btn=$('btn-del'); if(btn) btn.disabled=(selIdx<0); }
+let _shownSel = -1;
 function _applySelectionVisual(idx) {
-  document.querySelectorAll('.pcard').forEach(c => {
-    const ci=+c.dataset.idx, active=ci===idx, pc=MODE_COLORS[(allPresets[ci]||{}).library]||'#26233a';
-    c.classList.toggle('sel',active); c.style.borderColor=active?pc:pc+'66';
-    c.querySelector('.card-nm').style.color=active?pc:pc+'cc';
-  });
+  const was=_shownSel; _shownSel=idx; _paintCards([was, idx]);
   _syncDeleteBtn();
 }
 // Profiles
@@ -4313,7 +4544,7 @@ function renderProfileOptions() {
   profileNames.forEach(n => {
     const div=document.createElement('div'); div.className='prof-opt'+(n===activeProfile?' active':'');
     div.textContent=n;
-    div.onclick=e=>{e.stopPropagation();activeProfile=n;$('profile-name').textContent=n;closeProfileDrop();if(backend)backend.switch_profile(n);};
+    div.onclick=e=>{e.stopPropagation();activeProfile=n;$('profile-name').textContent=n;closeProfileDrop();selIdx=-1;_hideUndo();if(backend)backend.switch_profile(n);};
     opts.appendChild(div);
   });
 }
@@ -4322,16 +4553,18 @@ function closeProfileDrop()   { $('profile-opts').classList.remove('open'); }
 function promptNewProfile()   { showDlg('New profile name:', '', n=>backend&&backend.new_profile(n)); }
 function deleteProfile() {
   if (!activeProfile || !backend) return;
+  if (profileNames.length<2) { setStatus('Keep at least one profile', 'var(--gold)', true); return; }
   showConfirm(
     'Delete profile "' + activeProfile + '"?',
-    'This permanently deletes this profile and every preset saved in it, across all curve types. This can\'t be undone.',
+    'Its presets leave the app too, for every curve type.',
     () => backend.delete_profile(activeProfile)
   );
 }
 
 // ── Generic confirm dialog (destructive actions) ──────────────────────────────
 let confirmCb = null;
-function showConfirm(title, body, cb) {
+function showConfirm(title, body, cb, okText) {
+  const okBtn=$('confirm-dlg-box').querySelector('.dlg-btn.danger, .dlg-btn.primary'); if (okBtn) okBtn.textContent=okText||'Delete';
   confirmCb = cb;
   $('confirm-dlg-title').textContent = title;
   $('confirm-dlg-body').textContent = body || '';
@@ -4512,7 +4745,7 @@ function renderParamsTree(data) {
     const row=document.createElement('div'); row.className='inp-row'+(id===selInpId?' sel':'');
     row.style.setProperty('--node-col',col);
     const kfHtml=`<div class="inp-kf">${meta.kf_count}<span class="inp-kf-diamond" style="color:${col}">&#9670;</span></div>`;
-    row.innerHTML=`<div class="inp-dot"></div><div class="inp-lbl">${meta.label}</div>${kfHtml}`;
+    row.innerHTML=`<div class="inp-dot"></div><div class="inp-lbl"></div>${kfHtml}`; row.querySelector('.inp-lbl').textContent=meta.label;
     row.onclick=()=>{ selInpId=id; document.querySelectorAll('.inp-row').forEach(r=>r.classList.remove('sel')); row.classList.add('sel'); if(backend)backend.select_input(data.name,id); updateStatus(); };
     tree.appendChild(row);
   });
@@ -4960,12 +5193,14 @@ function _pushScanSel() {
 }
 function applySelected() {
   if (!backend) return;
+  _sendState();
   let hasSel=false; for(const s of Object.values(_scanSel)){if(s.size>0){hasSel=true;break;}}
   if (hasSel) backend.apply_curve_selected();
   // No fallback — button is disabled when nothing is selected
 }
 function applyWithModifiers(e) {
   if (!backend) return;
+  _sendState();
   // Modifier keys only have meaning in playhead mode — in manual FROM/TO
   // mode they're ignored and the normal apply is used.
   const inPlayheadMode = !($('s-use-playhead') && $('s-use-playhead').checked);
@@ -5043,8 +5278,8 @@ function _kfrRender() {
 function openSettings() {
   // Snapshot current state for Cancel — includes hl vars so cancel restores them correctly
   _settingsSnap = {
-    vars: ['--base','--surface','--overlay','--border','--text','--muted','--hl-low','--hl-med','--hl-high'].reduce((a,v)=>{a[v]=document.body.style.getPropertyValue(v)||'';return a;},{}),
-    modeColors: {...MODE_COLORS},
+    css: document.body.style.cssText, defaults: {..._CSS_DEFAULTS}, modeColors: {...MODE_COLORS},
+    curve: CURVE, active: _activeTheme, theme: $('s-theme') ? $('s-theme').value : '',
     gridColors: {grid:GRID_COLOR, cross:CROSS_COLOR, handleFill:HANDLE_FILL, edge:EDGE_COLOR}
   };
   // Sync mode color swatches
@@ -5060,11 +5295,14 @@ function openSettings() {
 }
 function closeSettings()  { $('s-ov').classList.remove('open'); }
 function cancelSettings() {
-  if (_settingsSnap) {
-    Object.entries(_settingsSnap.vars).forEach(([k,v])=>v?document.body.style.setProperty(k,v):document.body.style.removeProperty(k));
-    Object.assign(MODE_COLORS, _settingsSnap.modeColors);
-    if (_settingsSnap.gridColors) { GRID_COLOR=_settingsSnap.gridColors.grid; CROSS_COLOR=_settingsSnap.gridColors.cross; HANDLE_FILL=_settingsSnap.gridColors.handleFill; EDGE_COLOR=_settingsSnap.gridColors.edge; }
-    setMode(mode); _refreshThemeColors(); scheduleDraw();
+  const was = _settingsSnap;
+  if (was) {
+    document.body.style.cssText = was.css;
+    Object.assign(_CSS_DEFAULTS, was.defaults); Object.assign(MODE_COLORS, was.modeColors);
+    ({grid:GRID_COLOR, cross:CROSS_COLOR, handleFill:HANDLE_FILL, edge:EDGE_COLOR} = was.gridColors);
+    setCurveLook(was.curve); _activeTheme = was.active;
+    cselSetValue('s-theme-wrap', was.theme); _syncSwatches();
+    setMode(mode); _refreshThemeColors(); _refreshNodeColors(); scheduleDraw();
   }
   closeSettings();
 }
@@ -5094,6 +5332,7 @@ function saveSettings() {
     interface_colors:ifaceColors,
     sidebar_hidden:{left:leftHidden, right:rightHidden},
     collapsed_sections: Object.assign({}, _currentSettings.collapsed_sections, _collapsedSections),
+    timing_frames:_tmN,
     welcome_seen:!!_currentSettings.welcome_seen
   };
   if (backend) { backend.save_settings(JSON.stringify(s)); backend.set_always_on_top(s.always_on_top); }
@@ -5156,12 +5395,12 @@ function _populateSettingsForm(s) {
   const cols=s.preset_cols||2; setV('s-preset-cols',cols); const zoomPct=s.ui_zoom||100; setV('s-ui-zoom',zoomPct);
   const cv=$('s-preset-cols-val');if(cv)cv.textContent=cols; const zv=$('s-ui-zoom-val');if(zv)zv.textContent=zoomPct+'%';
   _updateSliderFill('s-preset-cols',1,5,cols); _updateSliderFill('s-ui-zoom',70,150,zoomPct);
-  if (s.mode_colors) { setV('sc-easing',s.mode_colors.easing||'#9ccfd8'); setV('sc-spring',s.mode_colors.spring||'#f6c177'); setV('sc-elastic',s.mode_colors.elastic||'#eb6f92'); setV('sc-overframe',s.mode_colors.overframe||'#c4a7e7'); setV('sc-bounce',s.mode_colors.bounce||'#c4756a'); setV('sc-catenary',s.mode_colors.catenary||'#31748f'); setV('sc-pulse',s.mode_colors.pulse||'#e0def4'); setV('sc-noise',s.mode_colors.noise||'#908caa'); setV('sc-resonance',s.mode_colors.resonance||'#f4a261'); }
+  if (s.mode_colors) { setV('sc-easing',s.mode_colors.easing||'#f4f4f5'); setV('sc-spring',s.mode_colors.spring||'#f4f4f5'); setV('sc-elastic',s.mode_colors.elastic||'#f4f4f5'); setV('sc-overframe',s.mode_colors.overframe||'#f4f4f5'); setV('sc-bounce',s.mode_colors.bounce||'#f4f4f5'); setV('sc-catenary',s.mode_colors.catenary||'#f4f4f5'); setV('sc-pulse',s.mode_colors.pulse||'#f4f4f5'); setV('sc-noise',s.mode_colors.noise||'#f4f4f5'); setV('sc-resonance',s.mode_colors.resonance||'#f4f4f5'); }
   if (s.language) { const sl=$('s-lang'); if(sl){sl.value=s.language;sl.dataset.current=s.language;} cselSetValue('s-lang-wrap',s.language); }
 }
 function applySettingsUI(s) {
+  if (!Object.keys(s).length) Object.keys(_currentSettings).forEach(k => delete _currentSettings[k]);   // Reset
   Object.assign(_currentSettings,s);
-  if (s.mode_colors)   Object.assign(MODE_COLORS,s.mode_colors);
   // BUG FIX: this used to call applyTheme(s.theme), which only sets a CSS
   // class on <body> — but every actual theme (bundled or user-saved) is
   // pure JSON with no matching CSS class anywhere in this file, so that
@@ -5170,6 +5409,8 @@ function applySettingsUI(s) {
   // same call the dropdown's onchange already uses, and correctly loads
   // the real JSON via backend.load_theme() -> applyThemeJSON().
   if (s.theme) applySelectedTheme(s.theme); else applyTheme('');
+  if (s.mode_colors)   Object.assign(MODE_COLORS,s.mode_colors);
+  if (s.timing_frames) { _tmN=Math.max(4,Math.min(60,+s.timing_frames||16)); drawTiming(); }
   if (s.auto_apply!=null) applyAA(s.auto_apply);
   if (s.always_on_top!=null && backend) backend.set_always_on_top(s.always_on_top);
   if (s.preset_cols)   applyPresetCols(s.preset_cols);
@@ -5191,7 +5432,7 @@ function applySettingsUI(s) {
   }
   if (s.sidebar_hidden) {
     // Restore panel visibility without toggling — apply the saved state directly
-    // so the panels start in the same configuration as when the user last closed MFlow.
+    // so the panels start in the same configuration as when the user last closed the app.
     const sh = s.sidebar_hidden;
     if (sh.left  !== undefined && sh.left  !== leftHidden)  toggleSidebar('left');
     if (sh.right !== undefined && sh.right !== rightHidden) toggleSidebar('right');
@@ -5208,27 +5449,16 @@ function applySettingsUI(s) {
   // requestAnimationFrame inside a QWebChannel signal callback.
   if (!s.welcome_seen) setTimeout(openWelcome, 0);
 }
-function resetColors() {
-  ['--base','--surface','--overlay','--border','--text','--muted'].forEach(v=>document.body.style.removeProperty(v));
-  const defs={base:'#121217',surface:'#191724',overlay:'#1f1d2e',border:'#26233a',text:'#e0def4',muted:'#6e6a86'};
-  const hlDefs={'hl-low':'#28253d','hl-med':'#3a3750','hl-high':'#524f67'};
-  GRID_COLOR='#1c1a28'; CROSS_COLOR='#1f1d2e'; HANDLE_FILL='#121217'; EDGE_COLOR='#26233a';
-  for (const[k,v] of Object.entries(defs)) liveVar('--'+k,v);
-  // Reset hl vars explicitly — liveVar keeps body.style and _CSS_DEFAULTS in sync
-  for (const[k,v] of Object.entries(hlDefs)) {
-    liveVar('--'+k,v);
-    const sw=$('sw-cc-'+k); if(sw) sw.style.background=v;
-    const sc=$('sc-cc-'+k); if(sc) sc.value=v;
-  }
-  scheduleDraw();
-}
+function resetColors() { resetLook(); setMode(mode); _refreshThemeColors(); _refreshNodeColors(); scheduleDraw(); }
 
 // ═══════════════════════════════════════════════════════════════
 // § 26. THEME SYSTEM
 // ═══════════════════════════════════════════════════════════════
 function applyThemeJSON(data) {
   console.log('[Theme] applyThemeJSON start — name=' + (data && data.name));
+  resetLook();     // a theme that leaves a color out gets ours, not the last theme's
   _activeTheme = data.name || 'custom';
+  setCurveLook(data.curve);
   Object.entries(data.colors||{}).forEach(([k,v])=>{
     const vn='--'+k.replace(/_/g,'-');
     if(vn==='--subtle') return; // derived via color-mix() in CSS — never override
@@ -5242,7 +5472,7 @@ function applyThemeJSON(data) {
     ['easing','spring','elastic','overframe','bounce','catenary','pulse','noise','resonance'].forEach(m=>{ const inp=$('sc-'+m); if(inp&&MODE_COLORS[m]) inp.value=MODE_COLORS[m]; });
   }
   // Apply current mode accent immediately — ensures mode colors update on theme switch
-  document.body.style.setProperty('--accent', MODE_COLORS[mode] || '#9ccfd8');
+  document.body.style.setProperty('--accent', MODE_COLORS[mode] || '#f4f4f5');
   // Themes without explicit hl values: preserve user-customized hl from
   // _CSS_DEFAULTS (set by interface_colors in settings or the hl color pickers).
   // setMode will also restore them from _CSS_DEFAULTS on the next frame, but
@@ -5323,8 +5553,8 @@ function exportTheme() {
   hlVars.forEach(v=>{const val=_CSS_DEFAULTS[v];if(val)colors[v.slice(2).replace(/-/g,'_')]=val;});
   // interface_colors omitted — it is a strict subset of colors (base/surface/overlay/border/text/muted)
   // and having both fields caused stale values to persist across theme switches.
-  const data={name,author:'',version:1,colors,mode_colors:{...MODE_COLORS},grid_colors:{grid:GRID_COLOR,cross:CROSS_COLOR,handle_fill:HANDLE_FILL,edge:EDGE_COLOR}};
-  if(backend&&backend.export_theme_dialog){backend.export_theme_dialog(name,JSON.stringify(data));}else{_downloadJSON('MFlow_theme_'+name.replace(/\s+/g,'_')+'.json',data);}
+  const data={name,author:'',version:1,colors,mode_colors:{...MODE_COLORS},...(CURVE?{curve:CURVE}:{}),grid_colors:{grid:GRID_COLOR,cross:CROSS_COLOR,handle_fill:HANDLE_FILL,edge:EDGE_COLOR}};
+  if(backend&&backend.export_theme_dialog){backend.export_theme_dialog(name,JSON.stringify(data));}else{_downloadJSON('1nertia_theme_'+name.replace(/\s+/g,'_')+'.json',data);}
   setStatus(t('status.theme_exported'),'var(--accent)');
 }
 function importThemeFile() {
@@ -5334,7 +5564,7 @@ function importThemeFile() {
 }
 function exportPresets() {
   const lib=library, lp=allPresets.filter(p=>(p.library||'easing')===lib);
-  _downloadJSON((activeProfile||'MFlow')+'_'+lib+'.json',{version:1,profile_name:activeProfile||'MFlow',library:lib,presets:lp.map(p=>{const e={name:p.name,library:p.library||'easing'};if(p.h1)e.h1=p.h1;if(p.h2)e.h2=p.h2;if(p.params)e.params=p.params;return e;})});
+  _downloadJSON((activeProfile||'1nertia')+'_'+lib+'.json',{version:1,profile_name:activeProfile||'1nertia',library:lib,presets:lp.map(p=>{const e={name:p.name,library:p.library||'easing'};if(p.h1)e.h1=p.h1;if(p.h2)e.h2=p.h2;if(p.params)e.params=p.params;return e;})});
   setStatus('Exported '+lp.length+' '+t('status.presets_exported'),'var(--accent)');
 }
 async function importPresetsFile() {
@@ -5356,7 +5586,7 @@ function _downloadJSON(filename, data) {
 // ═══════════════════════════════════════════════════════════════
 // § 29. HSV COLOR PICKER
 // ═══════════════════════════════════════════════════════════════
-let _cp={h:200,s:.5,v:.8,cb:null,ds:false,dh:false,prev:'#9ccfd8'};
+let _cp={h:200,s:.5,v:.8,cb:null,ds:false,dh:false,prev:'#f4f4f5'};
 let _cpReady=false;
 function _cpInit(){
   if(_cpReady)return;_cpReady=true;
@@ -5370,7 +5600,7 @@ function _cpInit(){
   document.addEventListener('click',e=>{const p=$('clr-picker');if(p&&p.classList.contains('open')&&!p.contains(e.target))_cpClose();});
 }
 function _cpOpen(label,hex,cb,anchor){
-  _cpInit();_cp.cb=cb;_cp.prev=hex||'#9ccfd8';
+  _cpInit();_cp.cb=cb;_cp.prev=hex||'#f4f4f5';
   const[r,g,b]=_cpH2R(_cp.prev),hsv=_cpR2H(r,g,b);_cp.h=hsv[0];_cp.s=hsv[1];_cp.v=hsv[2];
   const lbl=$('clr-pk-label');if(lbl)lbl.textContent=label||'Color';
   $('clr-prev-old').style.background=_cp.prev;_cpRefresh();
@@ -5390,9 +5620,9 @@ function _cpHS2R(h,s,v){const c=v*s,x=c*(1-Math.abs(h/60%2-1)),m=v-c;let r=0,g=0
 function _cpR2H(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;const s=max?d/max:0,v=max;if(d){if(max===r)h=((g-b)/d+6)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}return[h,s,v];}
 function _cpH2R(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
 function _cpR2Hex(r,g,b){return'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
-function _cpCanonHex(c){if(!c)return'#121217';if(/^#[0-9a-fA-F]{6}$/.test(c))return c;const m=c.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);if(m)return _cpR2Hex(+m[1],+m[2],+m[3]);return c;}
-function _openModePicker(modeKey,event){event.stopPropagation();_cpOpen(modeKey,MODE_COLORS[modeKey]||'#9ccfd8',hex=>{liveColor(modeKey,hex);const sc=$('sc-'+modeKey);if(sc)sc.value=hex;},event.currentTarget);}
-function _openVarPicker(varKey,swId,event){event.stopPropagation();const sw=$(swId);const raw=sw?sw.style.background:'';const current=_cpCanonHex(raw)||'#121217';_cpOpen(varKey,current,hex=>{if(varKey==='grid'){GRID_COLOR=hex;scheduleDraw();}else if(varKey==='cross'){CROSS_COLOR=hex;scheduleDraw();}else if(varKey==='handle-fill'){HANDLE_FILL=hex;scheduleDraw();}else if(varKey==='edge'){EDGE_COLOR=hex;scheduleDraw();}else{liveVar('--'+varKey,hex);}const sw2=$(swId);if(sw2)sw2.style.background=hex;const sc=$('sc-cc-'+varKey);if(sc)sc.value=hex;},event.currentTarget);}
+function _cpCanonHex(c){if(!c)return'#0a0a0b';if(/^#[0-9a-fA-F]{6}$/.test(c))return c;const m=c.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);if(m)return _cpR2Hex(+m[1],+m[2],+m[3]);return c;}
+function _openModePicker(modeKey,event){event.stopPropagation();_cpOpen(modeKey,MODE_COLORS[modeKey]||'#f4f4f5',hex=>{liveColor(modeKey,hex);const sc=$('sc-'+modeKey);if(sc)sc.value=hex;},event.currentTarget);}
+function _openVarPicker(varKey,swId,event){event.stopPropagation();const sw=$(swId);const raw=sw?sw.style.background:'';const current=_cpCanonHex(raw)||'#0a0a0b';_cpOpen(varKey,current,hex=>{if(varKey==='grid'){GRID_COLOR=hex;scheduleDraw();}else if(varKey==='cross'){CROSS_COLOR=hex;scheduleDraw();}else if(varKey==='handle-fill'){HANDLE_FILL=hex;scheduleDraw();}else if(varKey==='edge'){EDGE_COLOR=hex;scheduleDraw();}else{liveVar('--'+varKey,hex);}const sw2=$(swId);if(sw2)sw2.style.background=hex;const sc=$('sc-cc-'+varKey);if(sc)sc.value=hex;},event.currentTarget);}
 
 // ═══════════════════════════════════════════════════════════════
 // § 30. DIALOGS
@@ -5437,6 +5667,7 @@ function cselToggle(wrapperId) {
   list.style.top   = (rect.bottom + 3) + 'px';
   list.style.minWidth = Math.max(rect.width, 130) + 'px';
   list.classList.add('open');
+  if (rect.bottom+3+list.offsetHeight > innerHeight) list.style.top = Math.max(4, rect.top-3-list.offsetHeight)+'px';
 }
 function cselSetValue(wrapperId, value) {
   const wrap = $(wrapperId); if (!wrap) return;
@@ -5608,7 +5839,7 @@ document.addEventListener('click', e => {
 
     <!-- Header -->
     <div id="wlc-head">
-      <span id="wlc-brand">MFlow</span>
+      <span id="wlc-brand" data-brand="name">1nertia</span>
       <span id="wlc-subtitle">Quick Reference</span>
       <button id="wlc-x" onclick="closeWelcome()">&#215;</button>
     </div>
@@ -5620,7 +5851,7 @@ document.addEventListener('click', e => {
         <div class="wlc-step">
           <span class="wlc-step-n">01</span>
           <span class="wlc-step-label">Connect</span>
-          <span class="wlc-step-hint">MFlow auto-connects to an open DaVinci Resolve session on launch.</span>
+          <span class="wlc-step-hint"><span data-brand="name">1nertia</span> auto-connects to an open DaVinci Resolve session on launch.</span>
         </div>
         <div class="wlc-step">
           <span class="wlc-step-n">02</span>
@@ -5651,6 +5882,8 @@ document.addEventListener('click', e => {
         <div class="wlc-card">
           <div class="wlc-card-head"><svg style="width:10px;height:10px;margin-right:4px;vertical-align:middle;flex-shrink:0" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 5H5v-2h2v2zm0-3H5v-2h2v2zm0-3H5V8h2v2zm9 6h-8v-2h8v2zm0-3h-2v-2h2v2zm0-3h-2V8h2v2zm3 6h-2v-2h2v2zm0-3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>Shortcuts</div>
           <div class="wlc-card-body">
+            <div class="wlc-row"><span class="wlc-keys"><kbd>Ctrl</kbd><kbd>Enter</kbd></span><span class="wlc-desc">Apply</span></div>
+            <div class="wlc-row"><span class="wlc-keys"><kbd>Ctrl</kbd><kbd>&#8679;</kbd><kbd>Enter</kbd></span><span class="wlc-desc">Apply to the selected inputs</span></div>
             <div class="wlc-row"><span class="wlc-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span class="wlc-desc">Undo in Resolve</span></div>
             <div class="wlc-row"><span class="wlc-keys"><kbd>Ctrl</kbd><kbd>&#8679;</kbd><kbd>Z</kbd></span><span class="wlc-desc">Redo in Resolve</span></div>
             <div class="wlc-row"><span class="wlc-keys"><kbd>Delete</kbd></span><span class="wlc-desc">Remove selected preset</span></div>
@@ -5695,9 +5928,9 @@ document.addEventListener('click', e => {
         <div class="wlc-card wlc-tips-card">
           <div class="wlc-card-head"><svg style="width:10px;height:10px;margin-right:4px;vertical-align:middle;flex-shrink:0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>Tips</div>
           <div class="wlc-card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px">
-            <div class="wlc-tip-row"><b>Invert</b> flips the curve vertically — turns ease-in into ease-out instantly.</div>
+            <div class="wlc-tip-row">The button in the corner of the curve flips it: ease-in becomes ease-out.</div>
             <div class="wlc-tip-row">The <b>Panels</b> menu lets you hide or tear off panels into separate windows.</div>
-            <div class="wlc-tip-row">Themes live in <span class="wlc-tip-code">~/.mflow/themes/</span> — export one from Settings to see the JSON format.</div>
+            <div class="wlc-tip-row">Themes live in the <span class="wlc-tip-code">1nertia/themes</span> folder in your user data — export one from Settings to see the JSON format.</div>
             <div class="wlc-tip-row"><b>Auto Apply</b> writes the curve on every handle drag, without pressing Apply.</div>
           </div>
         </div>

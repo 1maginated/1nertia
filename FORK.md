@@ -1,9 +1,61 @@
-# What this fork changes
+# How 1nertia differs from MFlow
 
-Based on MaaruAx/MFlow `167f6a7`. Copyright of the original stays with its author; everything is AGPL-3.0.
+Based on MaaruAx/MFlow `167f6a7`, and changed by 1MAGINATED since November 2026.
+MFlow is Copyright (C) 2026 MaaruAx. Everything here is AGPL-3.0.
 Changes were written with the help of an AI assistant (Claude).
 
-## 2.7.0-fork.2 (2026-12-25)
+## 1nertia 1.0.0 (2026-12-27)
+
+The fork now has its own name, so it can't be mistaken for MFlow, and both can be installed side by side.
+
+- Own files and folders: `1nertia.lua`, `1nertia_path.txt`, `%APPDATA%\1nertia`, `~/.1nertia`. MFlow's presets,
+  themes and settings are copied on the first start.
+- Name, version and links live in `branding.json`.
+- The Windows installer names 1MAGINATED as publisher and downloads from this project's releases. It used to
+  name MMarket and download from MaaruAx's storage.
+- Help links go to this project. MaaruAx's release signing key is gone, since it can't vouch for these builds.
+- Licence texts for the font, PySide6 and Qt are included and shipped with every build.
+- Settings has an About section with the credits, the licence and the source code.
+- Free Resolve 21.1 and later can't run Python scripts, so the free launcher is off by default and labelled for
+  21.0 or older.
+
+**A new look.** White on black, with red for what moves: the curve and the Apply button glow, the buttons next in
+line are a darker red without a glow. MFlow's eight themes are still there and keep their own colors.
+The icon is new too, an easing curve that lands on a 1. It stands in until 1MAGINATED's own is ready, and
+`packaging/make_icon.py` swaps it.
+
+New:
+
+- A timing strip under the curve shows where the layer stands on every frame, for a move of 4 to 60 frames.
+- A deleted preset can be brought back with "Undo delete".
+- Ctrl+Enter applies the curve, Ctrl+Shift+Enter applies it to the selected inputs.
+- Presets can be saved in the ??? and Labs modes. Steps has presets of its own.
+- The status line describes the curve in every mode.
+
+Fixed, with three or more keyframes on an input:
+
+- A second Apply in Spring, Bounce and the other physical modes wrote to the next segment instead of the same one.
+- Easing after one of those modes only changed a single frame. The filled-in keyframes are now taken out first.
+- Squash & Stretch followed the whole animation instead of the segment at the playhead, and did nothing in the
+  Steps, ??? and Labs modes.
+
+Fixed in the window:
+
+- Auto apply wrote the curve to Resolve when the app opened or a setting changed, without an edit.
+- Renaming a preset to the name it already had deleted it, and renaming onto another name replaced that one.
+- After sorting or deleting, a different preset was selected, so pressing Delete again removed that one too.
+- Overkeyframe presets were saved without their points. Eleven of the thirteen bundled ones were the same plain curve.
+- The Overkeyframe preview showed a different curve from the one that was written.
+- The flip button did nothing in Spring, Elastic, Catenary, Pulse, Noise, Resonance, Steps and Labs. It now
+  reverses them, and is hidden for Spring and ???, which have no direction.
+- Going back to the default theme, Reset and Cancel left colors of the last theme behind.
+- Apply right after a change could still use the curve from before it.
+- Delete worked on the preset behind an open dialog, and Esc did not close Settings.
+- A damaged preset file was replaced by the next save. A copy is now kept as `.damaged`.
+- The torn-off curve window ignored the Steps settings. Menus could open partly off screen.
+- Preset files exported with a profile name were refused on import.
+
+## MFlow 2.7.0-fork.2 (2026-12-25)
 
 **MFlow finds Resolve again after Resolve was closed and reopened.** Programs started from inside
 Resolve can inherit its network sockets. If one is still open when Resolve closes or crashes (MFlow
@@ -25,7 +77,7 @@ Also fixed:
 - Loading `fusionscript` directly, the fallback for a missing scripting module, never worked on Windows.
 - Python 3.13 and 3.14 are found. Routine messages are no longer logged as warnings.
 
-## 2.7.0-fork.1 (2026-12-22)
+## MFlow 2.7.0-fork.1 (2026-12-22)
 
 **The window no longer freezes while Resolve is busy.** Resolve's scripting library blocks the whole
 Python process during every call, so any slow answer froze MFlow, most visibly when bringing it to the

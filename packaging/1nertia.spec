@@ -1,13 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
 #
-# MFlow — PyInstaller spec (onedir build)
+# 1nertia — PyInstaller spec (onedir build)
 #
 # Onedir instead of onefile: QtWebEngine ships its own child process
 # (QtWebEngineProcess.exe) plus Chromium resources (icudtl.dat, *.pak,
 # locales/). Onefile would re-extract all of that to a temp folder on every
 # launch — slower startup, and a self-extracting exe pattern that some
 # antivirus/EDR flags. Onedir keeps everything in place on disk, which is
-# also what we want: this folder gets zipped as-is and uploaded to R2, then
+# also what we want: this folder gets zipped as-is and attached to the release, then
 # the Inno Setup installer downloads + extracts it verbatim.
 #
 # No UPX (per project decision — UPX is not used for this build).
@@ -21,7 +21,7 @@ block_cipher = None
 PACKAGING_DIR = os.path.abspath(os.path.dirname(SPEC)) if 'SPEC' in globals() else os.getcwd()
 PROJECT_ROOT = os.path.dirname(PACKAGING_DIR)
 MAIN_SCRIPT = os.path.join(PROJECT_ROOT, 'main.py')
-ICON_FILE = os.path.join(PROJECT_ROOT, 'MFlow.ico')
+ICON_FILE = os.path.join(PROJECT_ROOT, 'app.ico')
 
 # ── Data files bundled next to the executable ────────────────────────────────
 # (source, dest_subfolder) — dest_subfolder mirrors the source-tree layout
@@ -33,7 +33,12 @@ datas = [
     ('presets/*.json',                 'presets'),
     ('themes/*.json',                  'themes'),
     ('language/*.json',                'language'),
-    ('MFlow.ico',                      '.'),
+    ('app.ico',                        '.'),
+    ('branding.json',                  '.'),
+    ('LICENSE',                        '.'),
+    ('FORK.md',                        '.'),
+    ('THIRD-PARTY-NOTICES.md',         '.'),
+    ('licenses/*.txt',                 'licenses'),
 ]
 
 # Expand glob patterns manually (PyInstaller's Analysis datas doesn't glob
@@ -47,7 +52,7 @@ for src_pattern, dest in datas:
         for m in matches:
             expanded_datas.append((m, dest))
     else:
-        # Non-glob single file entries (e.g. MFlow.ico) — keep as-is if it exists
+        # Non-glob single file entries (e.g. app.ico) — keep as-is if it exists
         direct = os.path.join(PROJECT_ROOT, src_pattern)
         if os.path.isfile(direct):
             expanded_datas.append((direct, dest))
@@ -80,6 +85,7 @@ excludes = [
 # but we list them explicitly as a safety net in case any import is
 # constructed dynamically somewhere down the line.
 hiddenimports = [
+    'core.branding',
     'core.platform_config',
     'core.preset_manager',
     'core.curve_engine',
@@ -114,7 +120,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='MFlow',
+    name='1nertia',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -136,5 +142,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='MFlow',
+    name='1nertia',
 )

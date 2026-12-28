@@ -1,17 +1,673 @@
 [
-  {"name":"elastic.out",    "library":"overframe","bake":"elastic_out",    "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{"amp":1.0,"period":0.3}},
-  {"name":"elastic.in",     "library":"overframe","bake":"elastic_in",     "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{"amp":1.0,"period":0.3}},
-  {"name":"elastic.inOut",  "library":"overframe","bake":"elastic_in_out", "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{"amp":1.0,"period":0.3}},
-  {"name":"bounce.out",     "library":"overframe","bake":"bounce_out",     "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{}},
-  {"name":"bounce.in",      "library":"overframe","bake":"bounce_in",      "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{}},
-  {"name":"bounce.inOut",   "library":"overframe","bake":"bounce_in_out",  "h1":[0.42,0.0],"h2":[0.58,1.0],"params":{}},
-  {"name":"steps(4,end)",   "library":"overframe","bake":"steps",          "h1":[0.25,0.0],"h2":[0.75,1.0],"params":{"n":4,"position":"end"}},
-  {"name":"steps(4,start)", "library":"overframe","bake":"steps",          "h1":[0.25,0.0],"h2":[0.75,1.0],"params":{"n":4,"position":"start"}},
-  {"name":"steps(6,end)",   "library":"overframe","bake":"steps",          "h1":[0.17,0.0],"h2":[0.83,1.0],"params":{"n":6,"position":"end"}},
-  {"name":"steps(8,end)",   "library":"overframe","bake":"steps",          "h1":[0.12,0.0],"h2":[0.88,1.0],"params":{"n":8,"position":"end"}},
-  {"name":"steps(12,end)",  "library":"overframe","bake":"steps",          "h1":[0.08,0.0],"h2":[0.92,1.0],"params":{"n":12,"position":"end"}},
-  {"name":"irregular.heavy","library":"overframe","bake":"steps",          "h1":[0.10,0.0],"h2":[0.90,1.0],"params":{"n":3,"position":"end"},
-   "overframe_points":[{"t":0.2,"v":0.4,"lh":[-0.06,0.0],"rh":[0.06,0.0],"tangent":"smooth"},{"t":0.6,"v":0.75,"lh":[-0.08,0.0],"rh":[0.08,0.0],"tangent":"smooth"}]},
-  {"name":"irregular.light","library":"overframe","bake":"steps",          "h1":[0.10,0.0],"h2":[0.90,1.0],"params":{"n":5,"position":"end"},
-   "overframe_points":[{"t":0.3,"v":0.55,"lh":[-0.05,0.0],"rh":[0.05,0.0],"tangent":"smooth"},{"t":0.65,"v":0.8,"lh":[-0.05,0.0],"rh":[0.05,0.0],"tangent":"smooth"}]}
+ {
+  "name": "elastic.out",
+  "library": "overframe",
+  "h1": [
+   0.0374,
+   0.3813
+  ],
+  "h2": [
+   0.9463,
+   0.9198
+  ],
+  "overframe_points": [
+   {
+    "t": 0.1348,
+    "v": 1.3731,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.2848,
+    "v": 0.8681,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.4348,
+    "v": 1.0466,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.5847,
+    "v": 0.9835,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   }
+  ]
+ },
+ {
+  "name": "elastic.in",
+  "library": "overframe",
+  "h1": [
+   0,
+   -0.0054
+  ],
+  "h2": [
+   0.9565,
+   0.5833
+  ],
+  "overframe_points": [
+   {
+    "t": 0.4153,
+    "v": 0.0165,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.5653,
+    "v": -0.0466,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.7153,
+    "v": 0.1319,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.8652,
+    "v": -0.3731,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   }
+  ]
+ },
+ {
+  "name": "elastic.inOut",
+  "library": "overframe",
+  "h1": [
+   0,
+   0.012
+  ],
+  "h2": [
+   0.9898,
+   0.995
+  ],
+  "overframe_points": [
+   {
+    "t": 0.2828,
+    "v": -0.0233,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.3578,
+    "v": 0.066,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.4328,
+    "v": -0.1865,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.5673,
+    "v": 1.1865,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.6422,
+    "v": 0.934,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.7173,
+    "v": 1.0233,
+    "lh": [
+     -0.364,
+     0
+    ],
+    "rh": [
+     0.364,
+     0
+    ],
+    "tangent": "smooth"
+   }
+  ]
+ },
+ {
+  "name": "bounce.out",
+  "library": "overframe",
+  "h1": [
+   0.1212,
+   0
+  ],
+  "h2": [
+   0.9848,
+   0.9896
+  ],
+  "overframe_points": [
+   {
+    "t": 0.3636,
+    "v": 1,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.5455,
+    "v": 0.75,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.7273,
+    "v": 1,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.8182,
+    "v": 0.9375,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.9091,
+    "v": 1,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.9545,
+    "v": 0.9844,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   }
+  ]
+ },
+ {
+  "name": "bounce.in",
+  "library": "overframe",
+  "h1": [
+   0.0152,
+   0.0104
+  ],
+  "h2": [
+   0.8788,
+   1
+  ],
+  "overframe_points": [
+   {
+    "t": 0.0455,
+    "v": 0.0156,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.0909,
+    "v": 0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.1818,
+    "v": 0.0625,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.2727,
+    "v": 0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.4545,
+    "v": 0.25,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.6364,
+    "v": 0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   }
+  ]
+ },
+ {
+  "name": "bounce.inOut",
+  "library": "overframe",
+  "h1": [
+   0.0076,
+   0.0052
+  ],
+  "h2": [
+   0.9924,
+   0.9948
+  ],
+  "overframe_points": [
+   {
+    "t": 0.0227,
+    "v": 0.0078,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.0455,
+    "v": 0.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.0909,
+    "v": 0.0312,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.1364,
+    "v": 0.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.2273,
+    "v": 0.125,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.3182,
+    "v": 0.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.5,
+    "v": 0.5,
+    "lh": [
+     -0.3333,
+     0.0
+    ],
+    "rh": [
+     0.3333,
+     0.0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.6818,
+    "v": 1.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.7727,
+    "v": 0.875,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.8636,
+    "v": 1.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.9091,
+    "v": 0.9688,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.9545,
+    "v": 1.0,
+    "lh": [
+     -0.3333,
+     -0.6667
+    ],
+    "rh": [
+     0.3333,
+     0.6667
+    ],
+    "tangent": "broken"
+   },
+   {
+    "t": 0.9773,
+    "v": 0.9922,
+    "lh": [
+     -0.3333,
+     0
+    ],
+    "rh": [
+     0.3333,
+     0
+    ],
+    "tangent": "broken"
+   }
+  ]
+ },
+ {
+  "name": "irregular.heavy",
+  "library": "overframe",
+  "h1": [
+   0.1,
+   0.0
+  ],
+  "h2": [
+   0.9,
+   1.0
+  ],
+  "overframe_points": [
+   {
+    "t": 0.2,
+    "v": 0.4,
+    "lh": [
+     -0.06,
+     0.0
+    ],
+    "rh": [
+     0.06,
+     0.0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.6,
+    "v": 0.75,
+    "lh": [
+     -0.08,
+     0.0
+    ],
+    "rh": [
+     0.08,
+     0.0
+    ],
+    "tangent": "smooth"
+   }
+  ]
+ },
+ {
+  "name": "irregular.light",
+  "library": "overframe",
+  "h1": [
+   0.1,
+   0.0
+  ],
+  "h2": [
+   0.9,
+   1.0
+  ],
+  "overframe_points": [
+   {
+    "t": 0.3,
+    "v": 0.55,
+    "lh": [
+     -0.05,
+     0.0
+    ],
+    "rh": [
+     0.05,
+     0.0
+    ],
+    "tangent": "smooth"
+   },
+   {
+    "t": 0.65,
+    "v": 0.8,
+    "lh": [
+     -0.05,
+     0.0
+    ],
+    "rh": [
+     0.05,
+     0.0
+    ],
+    "tangent": "smooth"
+   }
+  ]
+ }
 ]

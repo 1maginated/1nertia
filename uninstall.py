@@ -1,6 +1,6 @@
 """
-MFlow uninstaller — python uninstall.py
-Removes MFlow files from all installed locations.
+1nertia uninstaller — python uninstall.py
+Removes 1nertia files from all installed locations.
 Preserves: settings.json, profiles.json, presets/ (your data).
 """
 import os, sys, shutil, platform, glob
@@ -46,25 +46,25 @@ def _get_install_dir():
     """
     try:
         from platformdirs import user_data_dir
-        return user_data_dir("MFlow", appauthor=False)
+        return user_data_dir("1nertia", appauthor=False)
     except ImportError:
         pass
     if PLAT == "Windows":
         base = os.environ.get("LOCALAPPDATA") or os.path.join(
             os.environ.get("USERPROFILE", os.path.expanduser("~")), "AppData", "Local"
         )
-        return os.path.join(base, "MFlow")
+        return os.path.join(base, "1nertia")
     elif PLAT == "Darwin":
-        return os.path.expanduser("~/Library/Application Support/MFlow")
+        return os.path.expanduser("~/Library/Application Support/1nertia")
     else:
         xdg = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
-        return os.path.join(xdg, "MFlow")
+        return os.path.join(xdg, "1nertia")
 
 def _get_data_dir():
     """Where the RUNNING app actually writes settings.json, profiles.json and
     user-saved themes — must exactly match core/platform_config.py's
-    app_data_dir(). On Windows that's %APPDATA%\\\\MFlow (roaming), NOT
-    %LOCALAPPDATA%\\\\MFlow — a different folder from _get_install_dir() above.
+    app_data_dir(). On Windows that's %APPDATA%\\\\1nertia (roaming), NOT
+    %LOCALAPPDATA%\\\\1nertia — a different folder from _get_install_dir() above.
     Import the real implementation when available so this can never drift
     out of sync with the app again; fall back to a manual copy only if the
     source tree isn't importable (e.g. running uninstall.py standalone after
@@ -82,17 +82,17 @@ def _get_data_dir():
         base = os.path.expanduser("~/Library/Application Support")
     else:
         base = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
-    return os.path.join(base, "MFlow")
+    return os.path.join(base, "1nertia")
 
 INSTALL_DIR = _get_install_dir()
 DATA_DIR    = _get_data_dir()
 
 # Files placed by the installer in Resolve script dirs
 LAUNCHER_FILES = [
-    "MFlow.lua",
-    "MFlow_Free.py",
-    "mflow_path.txt",
-    "python_path.txt",
+    "1nertia.lua",
+    "1nertia_Free.py",
+    "1nertia_path.txt",
+    "1nertia_python.txt",
 ]
 
 # Files/folders inside install dir to KEEP (user data)
@@ -127,13 +127,13 @@ def main():
 
     print()
     sep("=")
-    print("  MFlow - Uninstaller")
+    print("  1nertia - Uninstaller")
     print(f"  Platform: {plat_display} ({ARCH})")
     print(f"  App code:    {INSTALL_DIR}")
     print(f"  Your data:   {DATA_DIR}")
     sep("=")
 
-    print("\nThis will remove MFlow from your system.")
+    print("\nThis will remove 1nertia from your system.")
     print("Your settings, profiles, presets and saved themes live in a")
     print("separate folder from the app — you'll be asked below whether")
     print("to keep or remove that data too.")
@@ -215,18 +215,18 @@ def main():
         print(f"  Not found: {DATA_DIR}")
 
     # ── Log files ───────────────────────────────────────────────────────────
-    # Covers everything main.py / install.py / MFlow.iss can write under
-    # ~/.mflow/: the rotating monolithic log and its backups, per-session
+    # Covers everything main.py / install.py / 1nertia.iss can write under
+    # ~/.1nertia/: the rotating monolithic log and its backups, per-session
     # files, probe crash-diagnostic files, and faulthandler crash dumps.
-    log_dir = os.path.join(os.path.expanduser("~"), ".mflow")
+    log_dir = os.path.join(os.path.expanduser("~"), ".1nertia")
     sessions_dir = os.path.join(log_dir, "sessions")
-    log_patterns = ["mflow.log", "mflow.log.*", "probe_*.log", "crash_*.log"]
+    log_patterns = ["1nertia.log", "1nertia.log.*", "probe_*.log", "crash_*.log"]
     has_logs = os.path.isdir(log_dir) and (
         any(glob.glob(os.path.join(log_dir, p)) for p in log_patterns)
         or os.path.isdir(sessions_dir)
     )
     if has_logs:
-        yn = input("\nRemove diagnostic logs (~/.mflow/ — mflow.log, session/probe/"
+        yn = input("\nRemove diagnostic logs (~/.1nertia/ — 1nertia.log, session/probe/"
                     "crash logs, install logs)? [y/N]: ").strip().lower()
         if yn == "y":
             for pattern in log_patterns:

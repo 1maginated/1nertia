@@ -7,15 +7,18 @@ Anything that does is a *_job method, submitted to self._worker (see
 core/fusion_client.py). Jobs report back through signals.
 """
 import inspect, json, os, sys, time
-from PySide6.QtCore import Qt, QObject, Slot, Signal, QTimer, QRunnable, QThreadPool
+from PySide6.QtCore import Qt, QObject, Slot, Signal, QTimer, QRunnable, QThreadPool, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog, QApplication
 
 from core.preset_manager  import (load_profiles, save_profiles, add_preset,
                                    delete_preset, new_profile, delete_profile,
                                    switch_profile, load_builtin, active_presets, _wj,
+                                   rename_preset, insert_preset,
                                    reorder_presets as _reorder_presets_lib)
 import logging
 log = logging.getLogger("mflow")
+from core.branding import APP_NAME, LINKS
 from core.platform_config import settings_file, themes_dir, bundled_themes_dir, language_dir, win_subprocess_kwargs
 from core.platform_config import resolve_running
 from core.resolve_connection import get_comp, warmup_fusion_api
@@ -29,6 +32,7 @@ from core.curve_engine    import (apply_bezier, apply_baked, apply_steps_kf,
                                    bake_bounce, bake_catenary, bake_pulse,
                                    bake_noise, bake_resonance, OverframePoint,
                                    bake_labs_slot, blend_baked, concat_labs_segments,
+                                   bake_steps, _delete_keyframes,
                                    _numeric_times, derive_squash_stretch,
                                    eval_bezier, _kf_scalar, _lookup_kf_entry)
 
@@ -173,8 +177,8 @@ class Backend(QObject):
         self._resolve  = resolve  # stored from startup or reconnect
         self._resolve_pid = None  # the Resolve we are connected to, if known
         self._fu       = None    # cached Fusion scripting object
-        # Free mode: Resolve injects 'app' directly into MFlow_Free.py at
-        # script-launch time (see MFlow_Free.py) — there is no scriptapp()
+        # Free mode: Resolve injects 'app' directly into 1nertia_Free.py at
+        # script-launch time (see 1nertia_Free.py) — there is no scriptapp()
         # call anywhere in that path, so we never obtain a `resolve` object
         # at all, only `fusion_app`. That injected reference is a one-time
         # snapshot for this script run; there is no documented API to
@@ -254,6 +258,9 @@ class Backend(QObject):
         self._h1       = [0.42, 0.0]
         self._h2       = [0.58, 1.0]
         self._of_points = []          # list of dicts from JS
+        self._library  = "easing"     # the preset list on screen, not the curve mode
+        self._baked    = {}           # {"tool::input": [(t0, t1, times)]}, segments we filled with keyframes
+        self._span     = None         # (t0, t1) of the segment being written, set per Apply
         self._okf_registry = {}       # {"tool::input": {times}} — interior points
                                        # written by apply_overframe, so the
                                        # playhead-segment finder can walk past
@@ -350,7 +357,7 @@ class Backend(QObject):
         self._js_ready = True
         self.connection_changed.emit(*self._conn_state)
         # Also push presets & profiles so the UI is fully populated immediately
-        self.load_library(self._mode)
+        self.load_library(self._library)
         self._emit_profiles()
         # Push saved settings so JS restores theme/auto-apply/etc on startup.
         # Same push-only delivery caveat as presets_updated/profiles_updated
@@ -389,13 +396,20 @@ class Backend(QObject):
         label = {'left': 'Presets', 'right': 'Preview / Params', 'curve': 'Curve Editor'}.get(panel_id, panel_id)
         return (
             f'<div style="padding:20px;color:#908caa;font-family:Monaspace,monospace;font-size:7pt;line-height:1.8">'
-            f'<div style="color:#9ccfd8;font-weight:700;font-size:8pt;margin-bottom:8px">{label}</div>'
+            f'<div style="color:#f4f4f5;font-weight:700;font-size:8pt;margin-bottom:8px">{label}</div>'
             f'Panel externo conectado al mismo backend.<br>'
             f'El contenido nativo de este panel (presets, preview, etc.)<br>'
             f'se integrará en una próxima versión.<br><br>'
             f'<span style="color:#6e6a86">El backend está compartido — Apply y toda la lógica funcionan desde aquí.</span>'
             f'</div>'
         )
+
+    @Slot(str)
+    def open_link(self, key: str):
+        """Open one of this fork's own links in the user's browser."""
+        url = LINKS.get(key)
+        if url:
+            QDesktopServices.openUrl(QUrl(url))
 
     @Slot(str, str)
     def open_external_dock(self, panel_id: str, title: str):
@@ -418,7 +432,7 @@ class Backend(QObject):
             return
 
         dlg = QDialog(None)  # None parent = truly independent window
-        dlg.setWindowTitle(f"MFlow — {title}")
+        dlg.setWindowTitle(f"{APP_NAME} — {title}")
         dlg.resize(400, 500)
         dlg.setWindowFlags(
             Qt.WindowType.Window |
@@ -582,7 +596,7 @@ class Backend(QObject):
     def _not_connected_text(self):
         if self._is_free_mode:
             return ("Couldn't get a fresh connection. Close this window and "
-                    "run Scripts > Comp > MFlow_Free again from Resolve.")
+                    "run Scripts > Comp > 1nertia_Free again from Resolve.")
         return ("Not connected \u2014 open Resolve and set "
                 "Preferences > General > External scripting: Local")
 
@@ -611,6 +625,8 @@ class Backend(QObject):
             self._comp = comp
             self._last_comp_scan = {}
             self._sel_tools = {}
+            self._okf_registry.clear()      # tool names repeat between comps
+            self._baked.clear()
             self._drop_watcher()
             self._start_watcher()
             self._set_conn(True, conn.get("label") or self._conn_state[1])
@@ -835,7 +851,7 @@ class Backend(QObject):
     def _debug_info_job(self) -> str:
         import platform as _pl, sys as _sys
         lines = []
-        lines.append(f"=== MFlow Debug ===")
+        lines.append(f"=== {APP_NAME} Debug ===")
         lines.append(f"Python:    {_sys.version}")
         lines.append(f"Platform:  {_pl.platform()}")
         lines.append(f"Mode:      {self._mode}  zeta={self._phys_zeta:.3f}  omega={self._phys_omega_n:.2f}")
@@ -950,7 +966,7 @@ class Backend(QObject):
         warmup_fusion_api(comp)
         name = name or self._get_comp_name(comp)
         self._apply_comp_sig.emit({"comp": comp})
-        self.status_changed.emit(f"Switched to: {name}", "#9ccfd8")
+        self.status_changed.emit(f"Switched to: {name}", "var(--accent)")
 
     @Slot(str, object)
     def _on_tool_changed(self, name, inputs):
@@ -1012,7 +1028,7 @@ class Backend(QObject):
         the comp in chunks."""
         if self._watcher is None:
             log.warning("[Scan] scan_comp called but watcher is None — not connected")
-            self.status_changed.emit("Not connected", "#eb6f92")
+            self.status_changed.emit("Not connected", "var(--love)")
             return
         log.info("[Scan] Manual scan triggered")
         self.status_changed.emit("Scanning composition…", "var(--muted)")
@@ -1046,7 +1062,7 @@ class Backend(QObject):
             except Exception as e:
                 log.debug("[Fusion] _resolve.Fusion() raised: %s", e)
         # 1b. Free mode: the object Resolve injected directly at script
-        # launch time (see MFlow_Free.py) is a live Fusion reference that
+        # launch time (see 1nertia_Free.py) is a live Fusion reference that
         # was never being tried here at all — every path above and below
         # this one assumes an external scriptapp()-style connection, which
         # Free never has. This was the direct cause of list_comps() and
@@ -1218,7 +1234,7 @@ class Backend(QObject):
         try:
             fu = self._get_fusion()
             if fu is None:
-                self.status_changed.emit("Cannot switch comp \u2014 not connected", "#eb6f92")
+                self.status_changed.emit("Cannot switch comp \u2014 not connected", "var(--love)")
                 return
             if comp_id == "current":
                 comp = fu.GetCurrentComp()
@@ -1234,13 +1250,13 @@ class Backend(QObject):
                 comp = next((c for k, c in (fu.GetCompList() or {}).items()
                              if str(k) == comp_id), None)
             if not comp:
-                self.status_changed.emit("Comp not found", "#eb6f92")
+                self.status_changed.emit("Comp not found", "var(--love)")
                 return
             name = next((e["name"] for e in self._all_comp_entries(fu)
                          if e["id"] == comp_id), None)
             self._follow_job(comp, name)
         except Exception as e:
-            self.status_changed.emit(f"Switch comp failed: {e}", "#eb6f92")
+            self.status_changed.emit(f"Switch comp failed: {e}", "var(--love)")
             log.error("[set_active_comp] Error: %s", e, exc_info=True)
 
     # ── i18n ─────────────────────────────────────────────────────────────────
@@ -1328,7 +1344,7 @@ class Backend(QObject):
                         "params": raw.get("params", old["params"]) if isinstance(raw.get("params"), dict) else old["params"],
                     })
                 except Exception as e:
-                    log.warning("[MFlow] qqq_slots[%d] malformed, keeping previous: %s", i, e)
+                    log.warning("[1nertia] qqq_slots[%d] malformed, keeping previous: %s", i, e)
                     new_slots.append(old)
             self._qqq_slots = new_slots
         if "seq_segments" in d and isinstance(d["seq_segments"], list):
@@ -1367,11 +1383,14 @@ class Backend(QObject):
                         "keyframes": kfs_clean,
                     })
                 except Exception as e:
-                    log.warning("[MFlow] seq_segments[%d] malformed, keeping previous: %s", i, e)
+                    log.warning("[1nertia] seq_segments[%d] malformed, keeping previous: %s", i, e)
                     new_segs.append(old)
             self._seq_segments = new_segs
         self._seq_reverse_out = bool(d.get("seq_reverse_out", self._seq_reverse_out))
-        if self._auto_apply and self._comp:
+        # The page sends the same curve again when it starts, or when a theme or
+        # setting changes. Only an edited curve may write to the user's comp.
+        last = getattr(self, "_last_curve_json", None)
+        if self._auto_apply and self._comp and last is not None and data_json != last:
             self._auto_timer.start(280)   # debounce 280 ms
         # Notify dock windows so they can mirror the main window's current curve
         self.curve_state_changed.emit(data_json)
@@ -1494,7 +1513,7 @@ class Backend(QObject):
         try:
             kf = spline.GetKeyFrames()
         except Exception as e:
-            log.warning(f"[MFlow] _apply_stagger_shift: GetKeyFrames failed on "
+            log.warning(f"[1nertia] _apply_stagger_shift: GetKeyFrames failed on "
                         f"'{tool_name}::{inp_id}': {e}")
             return
         if not isinstance(kf, dict) or not kf:
@@ -1505,7 +1524,7 @@ class Backend(QObject):
         if baseline is None or len(baseline) != len(current_times):
             baseline = current_times
             self._stagger_baseline[key] = baseline
-            log.info(f"[MFlow] _apply_stagger_shift: '{key}' captured new baseline={baseline}")
+            log.info(f"[1nertia] _apply_stagger_shift: '{key}' captured new baseline={baseline}")
 
         target_times = [t + offset for t in baseline]
         mapping = {}
@@ -1516,10 +1535,10 @@ class Backend(QObject):
             if abs(new_t - old_f) > 1e-6:
                 mapping[old_t] = new_t
         if not mapping:
-            log.info(f"[MFlow] _apply_stagger_shift: '{key}' already at offset={offset}, nothing to move")
+            log.info(f"[1nertia] _apply_stagger_shift: '{key}' already at offset={offset}, nothing to move")
             return
         result = remap_spline_keys(spline, mapping)
-        log.info(f"[MFlow] _apply_stagger_shift: '{key}' offset={offset} "
+        log.info(f"[1nertia] _apply_stagger_shift: '{key}' offset={offset} "
                  f"baseline={baseline} ok={result.ok} msg={result.message}")
 
     @Slot()
@@ -1538,7 +1557,7 @@ class Backend(QObject):
             kf = spline.GetKeyFrames()
             after_times = {self._t_key(t) for t in kf.keys()} if kf else set()
         except Exception as e:
-            log.warning(f"[MFlow] _register_okf_points: GetKeyFrames failed: {e}")
+            log.warning(f"[1nertia] _register_okf_points: GetKeyFrames failed: {e}")
             return
         new_times = after_times - before_times
         if not new_times:
@@ -1546,7 +1565,7 @@ class Backend(QObject):
         key = f"{tool_name}::{inp_id}"
         reg = self._okf_registry.setdefault(key, set())
         reg.update(new_times)
-        log.info(f"[MFlow] _register_okf_points: key={key} new={sorted(new_times)} "
+        log.info(f"[1nertia] _register_okf_points: key={key} new={sorted(new_times)} "
                   f"registry_now={sorted(reg)}")
 
     def _okf_snapshot_times(self, spline):
@@ -1559,6 +1578,57 @@ class Backend(QObject):
             return {self._t_key(t) for t in kf.keys()} if kf else set()
         except Exception:
             return set()
+
+    def _baked_span(self, key, times, i):
+        """Indices of the segment that contains the pair (i, i+1).
+
+        Spring, Bounce and the other physical modes fill a segment with one
+        keyframe per frame. Without this, a second Apply took one of those
+        single frames, or the next segment, for the segment being edited.
+        """
+        fts = [float(t) for t in times]
+        for a, b, filled in self._baked.get(key, ()):
+            if a <= fts[i] and fts[i + 1] <= b and filled.issuperset({a, b}) and filled.issubset(fts):
+                return fts.index(a), fts.index(b)
+        # Filled before this session: follow the run of one-frame steps.
+        lo, hi, n = i, i + 1, len(fts)
+        dense = lambda j: fts[j + 1] - fts[j] <= 1.001
+        if n > 10 and dense(i):
+            while lo > 0 and dense(lo - 1): lo -= 1
+            while hi < n - 1 and dense(hi): hi += 1
+            if hi - lo < 8:                 # a few close keyframes are the user's own
+                return i, i + 1
+        return lo, hi
+
+    def _clear_baked(self, key, spline, t0, t1):
+        """Before Easing: take out the keyframes a physical mode added between
+        t0 and t1, or the handles would land on one-frame steps."""
+        spans = self._baked.get(key, [])
+        inside = [s for s in spans if t0 <= s[0] and s[1] <= t1]
+        if not inside:
+            return False
+        try:
+            times = _numeric_times(spline.GetKeyFrames())
+        except Exception:
+            return False
+        # Only the frames we wrote, and only while all of them are still there:
+        # after an undo in Resolve, what stands in between is the user's own.
+        now = {float(t) for t in times}
+        extra = [t for t in times for a, b, filled in inside
+                 if a < float(t) < b and float(t) in filled and filled <= now]
+        if extra and not _delete_keyframes(spline, extra):
+            return False
+        self._baked[key] = [s for s in spans if s not in inside]
+        return bool(extra)
+
+    def _note_baked(self, key, spline, t0, t1):
+        try:
+            filled = frozenset(float(t) for t in _numeric_times(spline.GetKeyFrames())
+                               if t0 <= float(t) <= t1)
+        except Exception:
+            return
+        spans = self._baked.setdefault(key, [])
+        spans[:] = [s for s in spans if s[1] <= t0 or s[0] >= t1] + [(t0, t1, filled)]
 
     def _playhead_segments(self, spline, scope, okf_key=None):
         """Return a LIST of (kf_from, kf_to) pairs according to scope:
@@ -1627,8 +1697,8 @@ class Backend(QObject):
                 seg_idx = best_i
             log.debug("[Playhead] Fuzzy snap: playhead=%.1f snapped to segment %d→%d",
                       playhead, seg_idx+1, seg_idx+2)
+        lo, hi = self._baked_span(okf_key, times, seg_idx)
         if scope == 'single':
-            lo, hi = seg_idx, seg_idx + 1
             resync_h1 = resync_h2 = None
             if self._mode == "overframe" and okf_key:
                 reg = self._okf_registry.get(okf_key)
@@ -1637,8 +1707,8 @@ class Backend(QObject):
                         lo -= 1
                     while hi < n - 1 and self._t_key(times[hi]) in reg:
                         hi += 1
-                    if (lo, hi) != (seg_idx, seg_idx + 1):
-                        log.info(f"[MFlow] _playhead_segments: widened past OKF points "
+                    if lo < seg_idx or hi > seg_idx + 1:
+                        log.info(f"[1nertia] _playhead_segments: widened past OKF points "
                                   f"key={okf_key} raw=({seg_idx+1},{seg_idx+2}) "
                                   f"widened=({lo+1},{hi+1}) registry={sorted(reg)}")
                         # JS's h1/h2 were computed for the RAW (narrow) segment
@@ -1653,13 +1723,13 @@ class Backend(QObject):
                             dtf, dvf = float(k1) - float(k0), v1 - v0
                             resync_h1 = self._okf_extract_handle(e0, "RH", dtf, dvf)
                             resync_h2 = self._okf_extract_handle(e1, "LH", dtf, dvf)
-                            log.info(f"[MFlow] _playhead_segments: resynced handles "
+                            log.info(f"[1nertia] _playhead_segments: resynced handles "
                                       f"h1={resync_h1} h2={resync_h2}")
             return [(lo + 1, hi + 1)], resync_h1, resync_h2
         if scope == 'playhead_behind':
-            return all_pairs[:seg_idx + 1], None, None
+            return all_pairs[:hi], None, None
         if scope == 'playhead_ahead':
-            return all_pairs[seg_idx:], None, None
+            return all_pairs[lo:], None, None
         return [all_pairs[seg_idx]], None, None   # safe fallback
 
     @Slot(str)
@@ -1703,15 +1773,9 @@ class Backend(QObject):
 
     @Slot(str, result=str)
     def load_library(self, library):
-        # ROOT FIX: self._mode used to only change on startup/settings-restore,
-        # never when the user switched tabs in the UI (JS calls load_library()
-        # directly with the new library, bypassing self._mode entirely). Every
-        # internal self.load_library(self._mode) call (new_profile, switch_profile,
-        # delete_preset) was therefore often refreshing the WRONG library — whatever
-        # tab was active at startup, not whatever the user was actually looking at.
-        # Keeping self._mode in sync here, at the single choke point both JS and
-        # internal callers go through, fixes all of those at once.
-        self._mode = library
+        # The list on screen has its own name. It used to share self._mode with
+        # the curve, so refreshing a list could change the curve Apply writes.
+        self._library = library
         # Reads only this mode's file for the active profile — with the
         # per-profile/per-mode storage layout, this can never pick up (or
         # clobber, on a later save) another mode's presets.
@@ -1754,7 +1818,7 @@ class Backend(QObject):
             p = json.loads(preset_json)
         except Exception as e:
             log.error("[Preset-Save] Could not parse preset JSON from JS: %s", e)
-            self.status_changed.emit(f"Save failed: bad data ({e})", "#eb6f92")
+            self.status_changed.emit(f"Save failed: bad data ({e})", "var(--love)")
             return
         name = p.get("name", "")
         lib = p.get("library", "easing")
@@ -1767,26 +1831,50 @@ class Backend(QObject):
         self._profiles = add_preset(self._profiles, p)
         # Verify the write actually landed on disk instead of trusting silently.
         on_disk = active_presets(self._profiles, lib)
-        found = any(x.get("name") == name for x in on_disk)
+        found = any(all(x.get(k) == v for k, v in p.items()) for x in on_disk)
         log.info("[Preset-Save] Post-write verification: %d preset(s) now in %s/%s.json — "
                  "target name present=%s", len(on_disk), active, lib, found)
         if not found:
             log.error("[Preset-Save] Write did NOT persist to disk — check file permissions "
                        "for the profiles folder.")
-            self.status_changed.emit("Save failed — could not write to disk", "#eb6f92")
+            self.status_changed.emit("Save failed — could not write to disk", "var(--love)")
+        else:
+            self.status_changed.emit(f"Saved {name}", "var(--accent)")
         self.load_library(lib)
+
+    @Slot(int, str)
+    def rename_preset(self, idx, new_name):
+        """Rename in place. Saving a copy and deleting the old one lost the
+        preset when the name did not change, or was already taken."""
+        result = rename_preset(self._profiles, idx, self._library, new_name)
+        if result == "taken":
+            self.status_changed.emit(f"There is already a preset called {new_name.strip()}", "var(--gold)")
+        elif result != "ok":
+            self.status_changed.emit("Could not rename preset", "var(--gold)")
+        self.load_library(self._library)
+
+    @Slot(str, int)
+    def restore_preset(self, preset_json, idx):
+        """Undo a delete: put the preset back where it was."""
+        try:
+            ok = insert_preset(self._profiles, json.loads(preset_json), idx)
+        except (AttributeError, TypeError, ValueError):
+            ok = False
+        self.status_changed.emit("Preset restored" if ok else "Could not restore preset",
+                                 "var(--accent)" if ok else "var(--gold)")
+        self.load_library(self._library)
 
     @Slot(int)
     def delete_preset(self, idx):
         active = self._profiles.get("active", "Default")
         log.info("[Preset-Delete] delete_preset Slot invoked — idx=%d mode=%r profile=%r",
-                 idx, self._mode, active)
-        self._profiles, ok = delete_preset(self._profiles, idx, self._mode)
+                 idx, self._library, active)
+        self._profiles, ok = delete_preset(self._profiles, idx, self._library)
         log.info("[Preset-Delete] result ok=%s — %d preset(s) remain in %s/%s.json",
-                 ok, len(active_presets(self._profiles, self._mode)), active, self._mode)
+                 ok, len(active_presets(self._profiles, self._library)), active, self._library)
         if not ok:
             self.status_changed.emit("Could not delete preset", "var(--gold)")
-        self.load_library(self._mode)
+        self.load_library(self._library)
 
     @Slot(str)
     def new_profile(self, name):
@@ -1798,7 +1886,7 @@ class Backend(QObject):
         log.debug(
             "[Profile] new_profile(name=%r) — before: active=%r keys=%r | "
             "after: active=%r keys=%r | mode=%r",
-            name, before_active, before_keys, after_active, after_keys, self._mode)
+            name, before_active, before_keys, after_active, after_keys, self._library)
         if after_active == before_active and after_keys == before_keys:
             log.warning(
                 "[Profile] new_profile(%r) did NOT change state — name empty, "
@@ -1809,7 +1897,7 @@ class Backend(QObject):
         # the preset grid in JS never re-fetches, so it kept showing whatever
         # library was last loaded (e.g. Default's presets) even though the
         # new profile really was empty underneath.
-        self.load_library(self._mode)
+        self.load_library(self._library)
 
     @Slot(str)
     def delete_profile(self, name):
@@ -1828,12 +1916,12 @@ class Backend(QObject):
         # real file, so trying to delete them there silently failed (idx out
         # of range against the real, usually-empty, file). Same class of bug
         # as the one already fixed in new_profile().
-        self.load_library(self._mode)
+        self.load_library(self._library)
 
     @Slot(str)
     def switch_profile(self, name):
         self._profiles = switch_profile(self._profiles, name)
-        self.load_library(self._mode)
+        self.load_library(self._library)
 
     def _profiles_payload(self):
         return json.dumps({
@@ -2048,7 +2136,7 @@ class Backend(QObject):
         squash_stretch_msgs = []
         squash_stretch_done_for = set()  # tool ids already handled this apply
         try:
-            self._comp.StartUndo("MFlow: Apply")
+            self._comp.StartUndo(f"{APP_NAME}: Apply")
             self._comp.Lock()
             for _order_idx, (tool_obj, inp_dict) in enumerate(work_items):
                 tool_names.append(tool_obj.Name)
@@ -2060,7 +2148,7 @@ class Backend(QObject):
                     spline = self._get_spline(meta["input_obj"])
                     if spline is None:
                         no_spline += 1
-                        log.warning(f"[MFlow] _do_apply: no BezierSpline for '{inp_id}' on '{tool_obj.Name}'")
+                        log.warning(f"[1nertia] _do_apply: no BezierSpline for '{inp_id}' on '{tool_obj.Name}'")
                         continue
                     if stagger_offset:
                         self._apply_stagger_shift(spline, stagger_offset, tool_obj.Name, inp_id)
@@ -2087,8 +2175,14 @@ class Backend(QObject):
                         # previous write, causing LH/RH offsets to compound and
                         # pushing values out of range (visible as a red node on
                         # PolyPath / normalized parameters).
+                        kf_times = [float(t) for t in _numeric_times(spline.GetKeyFrames())]
+                        span = (kf_times[segs[0][0] - 1], kf_times[segs[-1][1] - 1])
+                        if self._mode == "easing" and self._clear_baked(okf_key, spline, *span):
+                            kf_times = [float(t) for t in _numeric_times(spline.GetKeyFrames())]
+                            segs = [(kf_times.index(span[0]) + 1, kf_times.index(span[1]) + 1)]
                         self._kf_from = segs[0][0]
                         self._kf_to   = segs[-1][1]
+                        self._span    = span
                         if resync_h1 is not None:
                             self._h1 = resync_h1
                         if resync_h2 is not None:
@@ -2103,6 +2197,8 @@ class Backend(QObject):
                             applied += 1
                             if self._mode == "overframe":
                                 self._register_okf_points(tool_obj.Name, inp_id, spline, before_times)
+                            elif self._mode != "easing":
+                                self._note_baked(okf_key, spline, *span)
                             if resync_h1 is not None or resync_h2 is not None:
                                 self.curve_resynced.emit(json.dumps({
                                     "tool": tool_obj.Name, "inp_id": inp_id,
@@ -2112,6 +2208,7 @@ class Backend(QObject):
                         else:
                             failed += 1
                     else:
+                        self._span = None
                         before_times = self._okf_snapshot_times(spline) if self._mode == "overframe" else None
                         ok = self._apply_one(spline, fps)
                         if ok:
@@ -2155,7 +2252,7 @@ class Backend(QObject):
         elif failed > 0:
             self.apply_done.emit(False,
                 f"Apply failed on {failed} input(s). "
-                f"See mflow.log in your user folder \\.mflow\\ for [MFlow] details.")
+                f"See 1nertia.log in your user folder \\.1nertia\\ for details.")
         else:
             self.apply_done.emit(False, "No animated inputs found.")
 
@@ -2206,7 +2303,7 @@ class Backend(QObject):
                                     if not callable(get_kf): continue
                                     sd = get_kf()
                                     if isinstance(sd, dict) and len(sd) >= 2:
-                                        log.info(f"[MFlow] _get_spline: PolyPath → Displacement BezierSpline '{sub_tool.Name}'")
+                                        log.info(f"[1nertia] _get_spline: PolyPath → Displacement BezierSpline '{sub_tool.Name}'")
                                         return sub_tool
                                 except Exception:
                                     continue
@@ -2306,7 +2403,23 @@ class Backend(QObject):
                                   omega0=self._res_omega0,
                                   reverse=self._res_reverse,
                                   density=self._bake_density)
+        if mode == "steps":
+            return bake_steps(t0, v0, t1, v1, fps, self._steps_n, self._steps_from_start)
+        if mode == "???":
+            return self._blend_frames(t0, v0, t1, v1, fps)
+        if mode == "labs":
+            return concat_labs_segments(self._seq_segments, t0, v0, t1, v1, fps,
+                                        reverse_out=self._seq_reverse_out)
         return None
+
+    def _blend_frames(self, t0, v0, t1, v1, fps):
+        bakes, weights = [], []
+        for slot in self._qqq_slots:
+            weight = float(slot.get("weight", 0)) if slot.get("mode") else 0.0
+            bakes.append(bake_labs_slot(slot["mode"], t0, v0, t1, v1, fps, slot.get("params", {}))
+                         if weight > 0 else [])
+            weights.append(max(0.0, weight))
+        return blend_baked(bakes, weights, t0, t1, v0, v1)
 
     def _apply_squash_stretch(self, tool, primary_spline, fps):
         """Applies squash & stretch to `tool`'s width/height inputs,
@@ -2413,28 +2526,16 @@ class Backend(QObject):
                                   n_steps=self._steps_n,
                                   from_start=self._steps_from_start)
         if mode == "???":
-            slot_bakes = []
-            weights = []
-            for slot in self._qqq_slots:
-                slot_mode = slot.get("mode")
-                weight = float(slot.get("weight", 0))
-                if not slot_mode or weight <= 0:
-                    slot_bakes.append([])
-                    weights.append(0.0)
-                    continue
-                slot_bakes.append(bake_labs_slot(slot_mode, t0, v0, t1, v1, fps,
-                                                 slot.get("params", {})))
-                weights.append(weight)
-            blended = blend_baked(slot_bakes, weights, t0, t1, v0, v1)
+            blended = self._blend_frames(t0, v0, t1, v1, fps)
             if not blended:
-                log.warning("[MFlow] \"???\": no active slots (all empty/zero-weight) — nothing to apply")
+                log.warning("[1nertia] \"???\": no active slots (all empty/zero-weight) — nothing to apply")
                 return False
             return apply_baked(spline, blended, t_start=t0, t_end=t1)
         if mode == "labs":
             frames = concat_labs_segments(self._seq_segments, t0, v0, t1, v1, fps,
                                           reverse_out=self._seq_reverse_out)
             if not frames:
-                log.warning("[MFlow] labs: no usable segments — nothing to apply")
+                log.warning("[1nertia] labs: no usable segments — nothing to apply")
                 return False
             return apply_baked(spline, frames, t_start=t0, t_end=t1)
         if mode == "elastic":
@@ -2513,6 +2614,7 @@ class Backend(QObject):
             times = sorted(sd.keys(), key=lambda x: float(x))
             n = len(times)
             fts = [float(t) for t in times]
+            span = self._span
 
             # Compute gaps between consecutive keyframes
             gaps = [fts[i+1] - fts[i] for i in range(n-1)]
@@ -2525,7 +2627,9 @@ class Backend(QObject):
             # significantly farther from their neighbor than the average.
             is_baked = (n > 10 and avg_gap < 3.0)
 
-            if is_baked:
+            if span:
+                t0, t1 = span       # playhead mode already knows the segment
+            elif is_baked:
                 # Find anchor candidates: keyframes with gap > 2x avg on either side
                 threshold = max(avg_gap * 2.0, 2.0)
                 left_anchor_i  = 0  # default: first kf
@@ -2634,6 +2738,11 @@ class Backend(QObject):
         except Exception as e:
             log.error("[Settings] settings_signal.emit() RAISED (save_settings): %s", e, exc_info=True)
 
+    @Slot(str)
+    def save_settings_quiet(self, s_json):
+        """Save something the page already shows, without sending it all back."""
+        self._adopt_settings(json.loads(s_json))
+
     @Slot(result=str)
     def scan_pythons(self) -> str:
         """Start an async Python-binary scan. Returns cache immediately if
@@ -2722,33 +2831,33 @@ class Backend(QObject):
         which held every mode's presets mixed into one flat list — with just
         the current mode's presets from JS. Sorting in any one tab silently
         deleted every preset saved under every OTHER mode in that profile.
-        With per-mode storage, this call can only ever touch self._mode's
+        With per-mode storage, this call can only ever touch self._library's
         own file, so that data loss is no longer possible."""
         try:
             presets = json.loads(presets_json)
             if not isinstance(presets, list):
                 return
-            self._profiles = _reorder_presets_lib(self._profiles, self._mode, presets)
-            self.load_library(self._mode)
+            self._profiles = _reorder_presets_lib(self._profiles, self._library, presets)
+            self.load_library(self._library)
         except Exception as e:
             log.warning("[Preset] reorder_presets failed: %s", e)
 
     @Slot()
     def export_presets_dialog(self):
         """Open a Save File dialog to export user presets for the active library."""
-        presets = active_presets(self._profiles, self._mode)
+        presets = active_presets(self._profiles, self._library)
         if not presets:
             self.status_changed.emit("No user presets to export", "var(--muted)")
             return
         path, _ = QFileDialog.getSaveFileName(
             None, "Export Presets",
-            f"MFlow_presets_{self._mode}.json", "JSON (*.json)")
+            f"1nertia_presets_{self._library}.json", "JSON (*.json)")
         if not path:
             return
         if _wj(path, presets):
-            self.status_changed.emit(f"Presets exported: {path}", "#9ccfd8")
+            self.status_changed.emit(f"Presets exported: {path}", "var(--accent)")
         else:
-            self.status_changed.emit(f"Export failed: could not write {path}", "#eb6f92")
+            self.status_changed.emit(f"Export failed: could not write {path}", "var(--love)")
 
     @Slot()
     def import_presets_dialog(self):
@@ -2759,27 +2868,30 @@ class Backend(QObject):
             return
         try:
             data = _rj(path)
+            lib = self._library
+            if isinstance(data, dict):      # {"library": ..., "presets": [...]}
+                lib, data = data.get("library", lib), data.get("presets")
             if not isinstance(data, list):
-                self.status_changed.emit("Invalid preset file", "#eb6f92")
+                self.status_changed.emit("Invalid preset file", "var(--love)")
                 return
-            presets = [p for p in data if isinstance(p, dict) and p.get("name")]
+            presets = [{"library": lib, **p} for p in data if isinstance(p, dict) and p.get("name")]
             for p in presets:
                 self._profiles = add_preset(self._profiles, p)
-            self.load_library(self._mode)
-            self.status_changed.emit(f"Imported {len(presets)} preset(s)", "#9ccfd8")
+            self.load_library(self._library)
+            self.status_changed.emit(f"Imported {len(presets)} preset(s)", "var(--accent)")
         except Exception as e:
-            self.status_changed.emit(f"Import failed: {e}", "#eb6f92")
+            self.status_changed.emit(f"Import failed: {e}", "var(--love)")
 
     @Slot()
     def export_settings(self):
         path, _ = QFileDialog.getSaveFileName(
-            None, "Export Settings", "mflow-settings.json", "JSON (*.json)")
+            None, "Export Settings", "1nertia-settings.json", "JSON (*.json)")
         if not path:
             return
         if _wj(path, self._settings):
-            self.status_changed.emit("Settings exported", "#9ccfd8")
+            self.status_changed.emit("Settings exported", "var(--accent)")
         else:
-            self.status_changed.emit(f"Export failed: could not write {path}", "#eb6f92")
+            self.status_changed.emit(f"Export failed: could not write {path}", "var(--love)")
 
     @Slot(result=str)
     def import_settings(self):
@@ -2799,13 +2911,13 @@ class Backend(QObject):
             self._adopt_settings(d)
         except (AttributeError, TypeError, ValueError) as e:
             log.warning("[Settings] Not a settings file: %s (%s)", path, e)
-            self.status_changed.emit("Invalid settings file", "#eb6f92")
+            self.status_changed.emit("Invalid settings file", "var(--love)")
             return ""
         try:
             self.settings_signal.emit(json.dumps(d))
         except Exception as e:
             log.error("[Settings] settings_signal.emit() RAISED (import_settings): %s", e, exc_info=True)
-        self.status_changed.emit("Settings imported", "#9ccfd8")
+        self.status_changed.emit("Settings imported", "var(--accent)")
         return json.dumps(d)
 
     # ── Theme folder ──────────────────────────────────────────────────────────
@@ -2822,9 +2934,9 @@ class Backend(QObject):
             data = json.loads(json_data)
             if not _wj(path, data):
                 raise OSError(f"could not write {path}")
-            self.status_changed.emit(f"Theme exported: {path}", "#9ccfd8")
+            self.status_changed.emit(f"Theme exported: {path}", "var(--accent)")
         except Exception as e:
-            self.status_changed.emit(f"Theme export failed: {e}", "#eb6f92")
+            self.status_changed.emit(f"Theme export failed: {e}", "var(--love)")
 
     def _read_theme_file(self, path):
         """Reads a theme JSON directly (not via the shared _rj helper) because
@@ -2922,7 +3034,7 @@ class Backend(QObject):
                     log.error("[Theme] load_theme_result.emit() RAISED: %s", e, exc_info=True)
                 return payload
         log.warning("[Theme] load_theme(%r): not found in %s or %s", name, themes_dir(), bundled_themes_dir())
-        self.status_changed.emit(f"Theme not found: {name}", "#eb6f92")
+        self.status_changed.emit(f"Theme not found: {name}", "var(--love)")
         return ""
 
     @Slot(str, str)
@@ -2937,11 +3049,11 @@ class Backend(QObject):
             if not _wj(path, data):
                 raise OSError(f"could not write {path}")
             log.info("[Theme] save_theme(%r): wrote %s", name, path)
-            self.status_changed.emit(f"Theme saved: {name}", "#9ccfd8")
+            self.status_changed.emit(f"Theme saved: {name}", "var(--accent)")
             self.list_themes()
         except Exception as e:
             log.error("[Theme] save_theme(%r): failed writing %s: %s", name, path, e)
-            self.status_changed.emit(f"Theme save failed: {e}", "#eb6f92")
+            self.status_changed.emit(f"Theme save failed: {e}", "var(--love)")
 
 
 

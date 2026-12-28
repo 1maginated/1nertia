@@ -2,29 +2,28 @@
 setlocal EnableDelayedExpansion
 
 :: ============================================================
-::  MFlow — Release signing (SHA256SUMS.txt + GPG)
+::  1nertia — Release signing (SHA256SUMS.txt + GPG)
 :: ============================================================
 ::
 :: Run this AFTER:
-::   1. build_mflow.bat (produces release\MFlow-vX.Y.Z-x64-standalone.zip)
-::   2. Compiling MFlow.iss with Inno Setup (produces installer\MFlow-vX.Y.Z-x64-Setup.exe)
+::   1. build.bat (produces release\1nertia-vX.Y.Z-x64-standalone.zip)
+::   2. Compiling 1nertia.iss with Inno Setup (produces installer\1nertia-vX.Y.Z-x64-Setup.exe)
 ::
 :: Generates packaging\SHA256SUMS.txt (hashes of both files) and signs it
 :: with your GPG key, producing SHA256SUMS.txt.asc — upload BOTH alongside
-:: the release on Codeberg (in addition to the .zip/.exe you already
+:: the release on GitHub (in addition to the .zip/.exe you already
 :: upload/attach).
 ::
 :: ── Configuration ────────────────────────────────────────────────────────
-:: Fingerprint of your GPG key (the one you generated in Kleopatra). Using
-:: "-u" with the full fingerprint avoids ambiguity if you ever have more
-:: than one key in your keyring.
-set GPG_FINGERPRINT=3B4859FFA12947974836ADB48130B8F7C0C7FAEB
+:: Fingerprint of your own GPG key. Left empty, this script only writes the
+:: checksums and skips signing.
+set GPG_FINGERPRINT=
 
-set MFLOW_VERSION=2.6.1
+for /f "delims=" %%v in ('python release_info.py version') do set MFLOW_VERSION=%%v
 set MFLOW_ARCH=x64
 set MFLOW_TAG=v%MFLOW_VERSION%
-set ZIP_NAME=MFlow-%MFLOW_TAG%-%MFLOW_ARCH%-standalone.zip
-set EXE_NAME=MFlow-%MFLOW_TAG%-%MFLOW_ARCH%-Setup.exe
+set ZIP_NAME=1nertia-%MFLOW_TAG%-%MFLOW_ARCH%-standalone.zip
+set EXE_NAME=1nertia-%MFLOW_TAG%-%MFLOW_ARCH%-Setup.exe
 
 set ZIP_PATH=release\%ZIP_NAME%
 set EXE_PATH=installer\%EXE_NAME%
@@ -37,15 +36,16 @@ echo.
 
 if not exist "%ZIP_PATH%" (
     echo [ERROR] %ZIP_PATH% not found.
-    echo         Run build_mflow.bat first.
+    echo         Run build.bat first.
     pause & exit /b 1
 )
 if not exist "%EXE_PATH%" (
     echo [ERROR] %EXE_PATH% not found.
-    echo         Compile MFlow.iss with Inno Setup first.
+    echo         Compile 1nertia.iss with Inno Setup first.
     pause & exit /b 1
 )
 
+if "%GPG_FINGERPRINT%"=="" goto :hashes
 where gpg >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] gpg not found in PATH.
@@ -55,6 +55,8 @@ if errorlevel 1 (
     pause & exit /b 1
 )
 
+
+:hashes
 echo [1/3] Calculating SHA-256...
 for /f "usebackq delims=" %%h in (`powershell -NoProfile -Command ^
     "(Get-FileHash -Algorithm SHA256 -Path '%ZIP_PATH%').Hash.ToLower()"`) do set ZIP_HASH=%%h
@@ -86,6 +88,7 @@ if exist "SHA256SUMS.txt.asc" del /q "SHA256SUMS.txt.asc"
 )
 
 echo.
+if "%GPG_FINGERPRINT%"=="" goto :notes
 echo [3/3] Signing with GPG ^(fingerprint %GPG_FINGERPRINT%^)...
 echo        You'll be asked for your private key's passphrase.
 gpg --local-user %GPG_FINGERPRINT% --detach-sign --armor SHA256SUMS.txt
@@ -95,8 +98,10 @@ if errorlevel 1 (
     pause & exit /b 1
 )
 
+
+:notes
 > "RELEASE_NOTES_%MFLOW_TAG%.txt" (
-    echo MFlow %MFLOW_TAG% - release checksums
+    echo 1nertia %MFLOW_TAG% - release checksums
     echo.
     echo SHA256 ^(%ZIP_NAME%^): %ZIP_HASH%
     echo SHA256 ^(%EXE_NAME%^): %EXE_HASH%
@@ -114,12 +119,12 @@ echo     %EXE_HASH%
 echo  ============================================
 echo.
 echo  ============================================
-echo   UPLOAD TO CODEBERG
+echo   ATTACH TO THE GITHUB RELEASE
 echo  ============================================
 echo   - %ZIP_PATH%
 echo   - %EXE_PATH%
 echo   - SHA256SUMS.txt
-echo   - SHA256SUMS.txt.asc
+if not "%GPG_FINGERPRINT%"=="" echo   - SHA256SUMS.txt.asc
 echo  ============================================
 echo.
 echo  ============================================
