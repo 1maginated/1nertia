@@ -39,10 +39,11 @@ html,body{width:100%;height:100%;
   color:var(--accent);border:1px solid color-mix(in srgb, var(--accent), transparent 82%);border-radius:var(--r);padding:1px 6px}
 #version{font-size:10px;color:var(--muted)}
 .spacer{flex:1}
-#conn-row{display:flex;align-items:center;gap:5px}
+#conn-row{display:flex;align-items:center;gap:5px;min-width:0}
+#conn-dot,#btn-conn,#appname{flex-shrink:0}
 #conn-dot{width:6px;height:6px;border-radius:50%;background:var(--hl-med);transition:background .3s}
 #conn-dot.on{background:var(--accent)}
-#conn-text{font-size:10px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#conn-text{font-size:10px;color:var(--muted);min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #btn-conn{font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--r);cursor:pointer;
   border:1px solid var(--border);background:var(--overlay);color:var(--muted);font-family:inherit;transition:all .15s}
 #btn-conn:hover{border-color:var(--accent);color:var(--accent);background:var(--hl-low)}
@@ -77,6 +78,15 @@ html,body{width:100%;height:100%;
   border:1px solid var(--border);background:var(--overlay);color:var(--muted);font-family:inherit;transition:all .15s}
 #btn-compact:hover:not(.on){background:var(--hl-low);border-color:var(--hl-med);color:var(--text)}
 #btn-compact:active{transform:scale(.95)}
+/* Narrow windows: fitToolbar() adds these one after the other until the bar fits.
+   A mode that leaves the bar is in the EXTRAS menu instead. */
+#toolbar>*{flex-shrink:0}
+#toolbar>#comp-selector{flex-shrink:1;min-width:74px}
+#extras-mode-menu .moved{display:none}
+#toolbar.fit1 .tlabel,#toolbar.fit4 #aa-lbl{display:none}
+#toolbar.fit2>[data-mode=bounce],#toolbar.fit3>[data-mode=elastic],#toolbar.fit5>[data-mode=spring]{display:none}
+#toolbar.fit2 .moved[data-mode=bounce],#toolbar.fit3 .moved[data-mode=elastic],#toolbar.fit5 .moved[data-mode=spring]{display:block}
+body.compact #toolbar.fit2 .extras-dd{display:block!important}
 #btn-compact.on{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent),transparent 70%)}
 
 /* ── Main layout ── */
@@ -132,7 +142,7 @@ body.compact #version{display:none!important}
 #params-ph{font-size:11px;color:var(--muted);padding:12px 10px;text-align:center;line-height:1.6}
 
 /* ── Preset panel ── */
-#preset-panel{width:var(--preset-w,228px);flex-shrink:0;background:var(--surface);
+#preset-panel{width:var(--preset-w,228px);flex-shrink:1;min-width:140px;background:var(--surface);
   border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:140px}
 #profile-row{padding:7px 10px;border-bottom:1px solid var(--border)}
 .slbl{font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--muted);margin-bottom:4px;display:block}
@@ -170,14 +180,15 @@ body.compact #version{display:none!important}
 #params-toggle:hover{border-color:var(--hl-med);color:var(--text)}
 #params-toggle.active{border-color:var(--muted);color:var(--text);background:var(--surface)}
 /* Comp selector */
-#comp-selector{position:relative;flex-shrink:0}
-#btn-comp{max-width:140px;min-width:60px;font-size:10px;font-weight:700;padding:2px 7px;
+#comp-selector{position:relative}
+#btn-comp{max-width:min(140px,100%);min-width:60px;font-size:10px;font-weight:700;padding:2px 7px;
   border-radius:var(--r);cursor:pointer;border:1px solid var(--border);
   background:var(--overlay);color:var(--muted);font-family:inherit;transition:all .15s;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
 #btn-comp:hover{border-color:var(--accent);color:var(--accent);background:var(--hl-low)}
 #btn-comp:active{transform:scale(.95)}
 #btn-comp.open{border-color:var(--accent);color:var(--accent)}
+#comp-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #btn-comp .comp-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-right:1px}
 #comp-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;
   background:var(--overlay);border:1px solid var(--hl-med);border-radius:var(--r);
@@ -228,7 +239,7 @@ body.compact #version{display:none!important}
 .drag-divider:hover,.drag-divider.dragging{background:var(--accent)}
 
 /* ── Curve editor ── */
-#curve-wrap{flex:1;min-width:120px;background:var(--base);
+#curve-wrap{flex:1;min-width:150px;background:var(--base);
   display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 #curve-canvas{display:block;cursor:crosshair}
 #flip-btn{position:absolute;bottom:6px;right:6px;width:24px;height:24px;
@@ -258,7 +269,7 @@ body.compact #version{display:none!important}
 .ctx-item.active{color:var(--accent)}
 
 /* ── Right panel ── */
-#right-panel{width:var(--right-w,228px);flex-shrink:0;background:var(--surface);
+#right-panel{width:var(--right-w,228px);flex-shrink:1;min-width:150px;background:var(--surface);
   border-left:1px solid var(--border);display:flex;flex-direction:column;min-width:140px}
 #rp-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
 .rp-tab{flex:1;font-size:10px;font-weight:700;letter-spacing:.6px;padding:5px 0;
@@ -1025,6 +1036,9 @@ try {
   <div class="extras-dd">
     <button class="mode-btn" id="btn-extras-mode" onclick="toggleExtrasModeDD()" data-i18n="toolbar.extras">EXTRAS ▾</button>
     <div id="extras-mode-menu" style="display:none">
+      <button class="dd-item moved" data-mode="spring"  onclick="setMode('spring')"  data-i18n="toolbar.spring">SPRING</button>
+      <button class="dd-item moved" data-mode="elastic" onclick="setMode('elastic')" data-i18n="toolbar.elastic">ELASTIC</button>
+      <button class="dd-item moved" data-mode="bounce"  onclick="setMode('bounce')"  data-i18n="toolbar.bounce">BOUNCE</button>
       <button class="dd-item" data-mode="catenary"  onclick="setMode('catenary');closeExtrasModeDD()"  data-i18n="toolbar.catenary">CATENARY</button>
       <button class="dd-item" data-mode="pulse"     onclick="setMode('pulse');closeExtrasModeDD()"     data-i18n="toolbar.pulse">PULSE</button>
       <button class="dd-item" data-mode="noise"     onclick="setMode('noise');closeExtrasModeDD()"     data-i18n="toolbar.noise">NOISE</button>
@@ -2542,6 +2556,27 @@ function _loadLibraryRPC(lib, _isRetry) {
   }
 }
 
+// ── Fit the toolbar to the window ──
+const TOOLBAR_FITS = 5;                              // .fit1 to .fit5 in the stylesheet
+function inExtrasMenu(m) {
+  if (EXTRAS_MODES.includes(m)) return true;
+  const btn = document.querySelector(`#toolbar>[data-mode="${m}"]`);
+  return !!btn && getComputedStyle(btn).display === 'none';
+}
+function fitToolbar() {
+  const bar = $('toolbar');
+  if (!bar || !bar.clientWidth) return;
+  const edge = bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + .5;
+  bar.className = '';
+  for (let i = 1; i <= TOOLBAR_FITS && bar.lastElementChild.getBoundingClientRect().right > edge; i++)
+    bar.classList.add('fit' + i);
+  $('btn-extras-mode').classList.toggle('active', inExtrasMenu(mode));
+}
+new ResizeObserver(fitToolbar).observe($('toolbar'));
+// Labels change with the language and with the name of the open comp
+new MutationObserver(fitToolbar).observe($('toolbar'), {childList:true, characterData:true, subtree:true});
+document.fonts.ready.then(fitToolbar);
+
 function setMode(m) {
   mode = m;
   okfActive = isOverframe();
@@ -2551,7 +2586,7 @@ function setMode(m) {
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===m));
   // EXTRAS dropdown button activates when an extras mode is selected
   const extModeBtn = $('btn-extras-mode');
-  if (extModeBtn) extModeBtn.classList.toggle('active', EXTRAS_MODES.includes(m));
+  if (extModeBtn) extModeBtn.classList.toggle('active', inExtrasMenu(m));
   document.querySelectorAll('#extras-mode-menu .dd-item').forEach(b => b.classList.toggle('active', b.dataset.mode===m));
   closeExtrasModeDD();
   // Sync library pill (class only — colors come from CSS var(--accent))
@@ -2652,6 +2687,7 @@ function toggleCompact() {
   const th = $('s-theme') ? $('s-theme').value : '';
   document.body.className = (compact?'compact ':'')+th;
   if (backend) backend.resize_window(compact?460:940, compact?480:580);
+  fitToolbar();
   if (compact) {
     // Panels button and Extras dropdown are hidden by CSS in compact mode —
     // close them too so an open menu doesn't reappear stuck-open if the

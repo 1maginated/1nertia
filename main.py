@@ -324,6 +324,7 @@ class MFlowWindow(QMainWindow):
         # flicker on resize and focus changes.
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, True)
         self.resize(940, 580)
+        self.setMinimumSize(460, 400)      # as narrow as compact mode
         self._hotkey_filter = None   # kept alive here — installNativeEventFilter
                                       # does not hold a strong ref in PySide6
 
