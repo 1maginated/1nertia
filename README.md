@@ -1,12 +1,12 @@
-<img src="packaging/icon/icon.png" width="96" alt="">
+![1nertia, a curve editor for DaVinci Resolve Studio, with a glowing red easing curve](docs/cover.jpg)
 
 # 1nertia
-
-![The 1nertia window with an easing curve](docs/1nertia.png)
 
 *Say "inertia".* A curve editor for DaVinci Resolve Fusion, by 1MAGINATED.
 
 Draw an ease, a spring or a bounce, and put it on your Fusion keyframes with one click.
+
+![An easing curve in 1nertia, and the same curve on the keyframes in Resolve](docs/same-curve.jpg)
 
 **Based on [MFlow](https://codeberg.org/MaaruAx/MFlow) by MaaruAx**, which is based on
 [FFlow](https://github.com/MisonLarp/Fusion-Flow/) by Mison. 1nertia is a separate project and isn't
@@ -14,8 +14,10 @@ affiliated with either of them. [FORK.md](FORK.md) lists what is different.
 
 ## What it does
 
-- **Nine curve modes:** bezier, spring, elastic, bounce, catenary, pulse, noise, resonance and overkeyframe,
-  which adds keyframes between the ones you have
+![The 1nertia window with an easing curve](docs/1nertia.png)
+
+- **Twelve curve modes:** easing, spring, elastic, bounce and eight more, including overkeyframe, which adds
+  keyframes between the ones you have
 - **Presets:** save your own curves, sort them, and move them between computers
 - **Timing strip:** see where the layer stands on every frame before you apply
 - **Scan All:** finds every animated input in your comp, so you can ease many at once
@@ -23,6 +25,11 @@ affiliated with either of them. [FORK.md](FORK.md) lists what is different.
 - **Themes:** the 1nertia look, eight more to pick from, or make your own
 - **Keeps up with Resolve:** the window stays responsive while Resolve is busy, and it reconnects after
   you restart Resolve
+
+| | |
+|---|---|
+| ![A spring with its bounce and speed handles](docs/spring.jpg) | ![A curve with extra points and handles](docs/points.jpg) |
+| ![The timing strip under a curve, with one block per frame](docs/timing.jpg) | ![Built-in bounce, overkeyframe and easing presets](docs/presets.jpg) |
 
 ## What you need
 
