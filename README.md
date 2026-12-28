@@ -46,7 +46,7 @@ first time it starts.
 
 ## Help and bugs
 
-Open an [issue](https://github.com/1maginated/Mflow/issues) with your Resolve version and what happened.
+Open an [issue](https://github.com/1maginated/1nertia/issues) with your Resolve version and what happened.
 The Debug Console in Settings shows a log you can paste. Please don't ask MaaruAx or Mison for help with 1nertia.
 
 ## Licence
