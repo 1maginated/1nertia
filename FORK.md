@@ -52,6 +52,8 @@ Fixed in the window:
 - Apply right after a change could still use the curve from before it.
 - Delete worked on the preset behind an open dialog, and Esc did not close Settings.
 - A damaged preset file was replaced by the next save. A copy is now kept as `.damaged`.
+- In a narrow window the panels, Compact and settings buttons and part of the right panel were cut off. The bar now
+  moves modes into Extras when space runs out, the panels give way, and the window stops at compact size.
 - The torn-off curve window ignored the Steps settings. Menus could open partly off screen.
 - Preset files exported with a profile name were refused on import.
 

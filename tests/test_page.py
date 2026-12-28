@@ -73,6 +73,27 @@ class PageTest(unittest.TestCase):
         self.pick("mix")
         self.assertEqual(self.js("qqqSlots[0].weight"), 30)
 
+    def test_everything_stays_inside_a_narrow_window(self):
+        cut_off = """[...document.querySelectorAll('#titlebar button,#toolbar button,#toolbar .mtoggle,#right-panel button,#bottom-bar button')]
+            .filter(e => e.offsetParent && !e.closest('[id$=-menu]') && e.getBoundingClientRect().right > innerWidth)
+            .map(e => e.id || e.textContent.trim()).join()"""
+        modes = "[...document.querySelectorAll('#toolbar [data-mode]')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.dataset.mode)"
+        every = self.js(modes)
+        self.addCleanup(self.win.resize, 940, 580)
+        for language in ("en", "es", "hi"):
+            self.js(f"applyLanguage({language!r});closeWelcome();0")
+            for width in (940, 666, 571, 460, 200):
+                self.win.resize(width, 560)
+                tb.spin(250)
+                self.js("$('comp-label').textContent='Fusion Composition 1';0")
+                tb.spin(50)
+                self.assertEqual(self.js(cut_off), "", (language, width))
+                self.assertEqual(sorted(self.js(modes)), sorted(every), (language, width))
+        self.assertGreaterEqual(self.win.width(), 460)
+        self.js("setMode('bounce');0")
+        self.assertTrue(self.js("$('btn-extras-mode').classList.contains('active')"), "bounce is in the menu now")
+        self.js("applyLanguage('en');closeWelcome();0")
+
     def test_the_default_look_comes_back_after_a_theme(self):
         look = "[JSON.stringify(MODE_COLORS),GRID_COLOR,EDGE_COLOR,_readCSSColor('--base'),!!CURVE,document.documentElement.className].join()"
         ours = self.js(look)
