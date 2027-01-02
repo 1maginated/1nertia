@@ -1,0 +1,27 @@
+# Attaches 1nertia-X.Y.Z.zip to a release when it is published.
+# The Update button in the app downloads exactly that file.
+name: Attach the release zip
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release, like v1.1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: git clone --quiet --depth 1 --branch "$TAG" "https://github.com/$GITHUB_REPOSITORY" src
+      - run: bash src/packaging/make_release_zip.sh "$TAG" src
+      - run: gh release upload "$TAG" "src/1nertia-${TAG#v}.zip" --clobber --repo "$GITHUB_REPOSITORY"

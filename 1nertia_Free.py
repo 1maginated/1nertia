@@ -107,6 +107,10 @@ else:
         from PySide6.QtWidgets import QApplication
         _qt = QApplication.instance() or QApplication(sys.argv)
 
+        from core import updater
+        _update = updater.pick(mflow_dir)       # an update opens in place of it
+        if _update:
+            updater.hand_over(_update, "main")
         from main import MFlowWindow
         win = MFlowWindow(fusion_app=_fusion, comp=_comp)
         win.show()

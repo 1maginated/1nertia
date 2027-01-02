@@ -931,6 +931,21 @@ kbd {
 #btn-undo-del{font:inherit;font-size:10px;font-weight:700;padding:4px 9px;border-radius:var(--r);cursor:pointer;order:1;
   border:1px solid var(--hl-high);background:var(--overlay);color:var(--text)}
 #btn-undo-del:hover{border-color:var(--text)}
+
+/* ── Updates ── */
+#btn-update{flex-shrink:0;font:inherit;font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r);cursor:pointer;
+  border:1px solid var(--accent);background:var(--hl-low);color:var(--accent);transition:border-color .15s,background .15s}
+body.compact #btn-update span{display:none}
+#upd-dlg .dlg-box{width:min(400px,calc(100vw - 32px));min-width:0}
+#upd-sub,#upd-text{font-size:11px;line-height:1.6;color:var(--muted)}
+#upd-text{color:var(--text)}
+#upd-notes{max-height:min(190px,34vh);overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;
+  font-size:11px;line-height:1.6;color:var(--text);background:var(--base);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px}
+#upd-bar{height:3px;border-radius:2px;background:var(--hl-low);overflow:hidden}
+#upd-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+html.inertia #upd-bar i{background:var(--red)}
+#about-update{display:flex;align-items:center;gap:12px;margin:10px 0 8px}
+#about-update-text{font-size:11px;color:var(--muted);line-height:1.5}
 button:focus-visible,.pcard:focus-visible{outline:1.5px solid var(--text);outline-offset:1px}
 
 html.inertia{--red:#ff2b3d;--red-hot:#ff4a58;--red-solid:#c61c2d;--red-dark:#1f0a0d;--red-line:#7d1b27;--red-ink:#ff8d97}
@@ -966,6 +981,8 @@ html.inertia #btn-apply:hover,html.inertia .dab-apply:hover{filter:brightness(1.
 html.inertia #btn-apply.landed{animation:landed .52s ease-out}
 @keyframes landed{0%{box-shadow:0 0 40px rgba(255,43,61,.95),0 0 10px rgba(255,120,130,1)}}
 /* 2: solid */
+html.inertia #btn-update{background:var(--red-dark);border-color:var(--red-line);color:var(--red-ink)}
+html.inertia #btn-update:hover{border-color:var(--red);color:#fff}
 html.inertia #btn-wlc-ok,html.inertia .dlg-btn.primary,html.inertia .s-btn.primary{
   background:var(--red-solid);border:1px solid var(--red-solid);color:#fff}
 html.inertia #btn-wlc-ok:hover,html.inertia .dlg-btn.primary:hover,html.inertia .s-btn.primary:hover{background:#dc2738;border-color:#dc2738;color:#fff;opacity:1}
@@ -1019,6 +1036,7 @@ try {
   <span class="badge" id="badge-fluid" data-i18n="badge.fluid">FLUID</span>
   <span id="version"></span>
   <div class="spacer"></div>
+  <button id="btn-update" onclick="openUpdate()" style="display:none">Update<span></span></button>
   <div id="conn-row">
     <div id="conn-dot"></div>
     <span id="conn-text">Connecting…</span>
@@ -1573,6 +1591,24 @@ try {
   </div>
 </div>
 
+<!-- Update dialog, filled by showUpdate() -->
+<div class="dlg-ov" id="upd-dlg">
+  <div class="dlg-box" role="dialog" aria-labelledby="upd-title">
+    <div>
+      <div class="dlg-title" id="upd-title"></div>
+      <div id="upd-sub"></div>
+    </div>
+    <div id="upd-notes" tabindex="0"></div>
+    <div id="upd-text" role="status"></div>
+    <div id="upd-bar"><i></i></div>
+    <div class="dlg-foot">
+      <button class="dlg-btn" id="upd-later" onclick="closeUpdate()">Later</button>
+      <button class="dlg-btn" id="upd-page" onclick="openLink('download')">Open download page</button>
+      <button class="dlg-btn primary" id="upd-go" onclick="installUpdate()">Update now</button>
+    </div>
+  </div>
+</div>
+
 <!-- Confirm (destructive action) dialog -->
 <div class="dlg-ov" id="confirm-dlg">
   <div class="dlg-box" id="confirm-dlg-box" tabindex="-1"
@@ -1829,6 +1865,11 @@ try {
       <div class="about-line"><b data-brand="name">1nertia</b> <span data-brand="version"></span> by <span data-brand="author">1MAGINATED</span></div>
       <div class="about-line about-dim"><span data-brand="credit">Based on MFlow by MaaruAx, which is based on FFlow by Mison.</span>
         Free software under the AGPL-3.0, with no warranty. You may share and change it.</div>
+      <div id="about-update">
+        <button class="s-btn" id="btn-check-update" onclick="checkUpdate()">Check for updates</button>
+        <span id="about-update-text" role="status"></span>
+      </div>
+      <label class="s-check"><input type="checkbox" id="s-updates" checked> Check on startup <span class="s-muted-val">(asks GitHub for the newest version)</span></label>
       <div class="about-links">
         <button class="about-link" onclick="openLink('source')">Source code</button>
         <button class="about-link" onclick="openLink('issues')">Report a bug</button>
@@ -2308,6 +2349,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const wov = $('wlc-ov');
       if (wov && !wov.classList.contains('hidden')) { closeWelcome(); return; }
       if ($('clr-picker').classList.contains('open')) { _cpClose(); return; }
+      if ($('upd-dlg').classList.contains('open')) { closeUpdate(); return; }
       if ($('s-ov').classList.contains('open') && !document.querySelector('.dlg-ov.open')) { cancelSettings(); return; }
     }
   });
@@ -2396,6 +2438,8 @@ document.addEventListener('DOMContentLoaded', () => {
         _loadLibraryRPC(mode);
         if (backend.get_settings) backend.get_settings(s => { try { applySettingsUI(JSON.parse(s)); } catch(e) { console.error('[Settings] get_settings RPC: JSON.parse failed: '+e); } });
         if (backend.get_profiles) backend.get_profiles(s => { try { renderProfiles(JSON.parse(s)); } catch(e) { console.error('[Profile] get_profiles RPC: JSON.parse failed: '+e); } });
+        updates = ch.objects.updates;
+        if (updates) { updates.page_ready(); followUpdate(); }
         setTimeout(()=>{ if(backend) refreshCompList(); }, 800);
         // NOTE: Auto-scan removed — eliminated UI freeze on startup.
         //       User clicks ⟳ SCAN ALL when ready.
@@ -5369,12 +5413,55 @@ function saveSettings() {
     sidebar_hidden:{left:leftHidden, right:rightHidden},
     collapsed_sections: Object.assign({}, _currentSettings.collapsed_sections, _collapsedSections),
     timing_frames:_tmN,
+    check_updates:$('s-updates').checked,
     welcome_seen:!!_currentSettings.welcome_seen
   };
   if (backend) { backend.save_settings(JSON.stringify(s)); backend.set_always_on_top(s.always_on_top); }
   applySettingsUI(s); closeSettings();
 }
 function resetSettings() { if(confirm('Reset all settings?')){if(backend)backend.save_settings('{}');closeSettings();} }
+
+// ── Updates ─────────────────────────────────────────────────────────────────
+// ui/updates.py does the work. The page asks for its state until it isn't busy.
+let updates = null, _upd = {phase:'idle'}, _updTimer = 0, _updAsked = false;
+function followUpdate() {
+  clearTimeout(_updTimer);
+  updates.state(s => {
+    _upd = JSON.parse(s); showUpdate();
+    if (_updAsked && _upd.phase !== 'checking') { _updAsked = false; if (_upd.phase === 'available') openUpdate(); }
+    if (['checking','downloading','opening'].includes(_upd.phase)) _updTimer = setTimeout(followUpdate, 250);
+  });
+}
+function checkUpdate()   { if (updates) { _updAsked = true; updates.check(); followUpdate(); } }
+function installUpdate() { if (updates) { updates.install(); followUpdate(); } }
+function openUpdate()    { $('upd-dlg').classList.add('open'); showUpdate(); $('upd-go').focus(); }
+function closeUpdate()   { if (!_updBusy()) $('upd-dlg').classList.remove('open'); }
+function _updBusy()      { return _upd.phase === 'downloading' || _upd.phase === 'opening'; }
+function showUpdate() {
+  const u = _upd, busy = _updBusy(), failed = u.phase === 'failed';
+  const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+  show('btn-update', !!u.version);
+  $('btn-update').querySelector('span').textContent = ' to ' + u.version;
+  $('upd-title').textContent = `1nertia ${u.version} is out`;
+  $('upd-sub').textContent = `You have ${u.current}.`;
+  $('upd-notes').textContent = u.notes || ''; show('upd-notes', !!u.notes);
+  $('upd-text').textContent = failed ? u.text
+    : u.phase === 'downloading' ? 'Downloading…'
+    : u.phase === 'opening' ? 'Opening the new version. This window closes when it\u2019s ready.'
+    : u.phase === 'reopen' ? 'Installed. Close 1nertia and open it again from Resolve.'
+    : '1nertia reopens by itself. Your presets, themes and settings stay, but the curve on screen doesn\u2019t, so save it first if you need it.';
+  show('upd-bar', busy);
+  $('upd-bar').firstElementChild.style.width = (u.phase === 'opening' ? 100 : 100 * (u.progress || 0)) + '%';
+  show('upd-later', !busy); $('upd-later').textContent = failed || u.phase === 'reopen' ? 'Close' : 'Later';
+  show('upd-page', failed && u.by_hand);
+  show('upd-go', !busy && u.phase !== 'reopen' && !(failed && u.by_hand));
+  $('upd-go').textContent = failed ? 'Try again' : 'Update now';
+  $('btn-check-update').disabled = busy || u.phase === 'checking';
+  $('about-update-text').textContent = u.phase === 'checking' ? 'Checking…'
+    : u.phase === 'latest' ? 'You have the newest version.'
+    : failed ? u.text
+    : u.version ? `${u.version} is out.` : '';
+}
 
 // ── Welcome / Quick-reference panel ─────────────────────────────────────────
 function openWelcome() {
@@ -5417,7 +5504,7 @@ function _populateSettingsForm(s) {
   const dens=s.bake_density||1; setV('s-bakedens',dens);
   const densVal=$('s-bakedens-val'); if(densVal) densVal.textContent=dens+'x ('+dens+' keyframe'+(dens>1?'s':'')+'/frame)';
   _updateSliderFill('s-bakedens',1,8,dens);
-  setV('s-theme',s.theme||''); cselSetValue('s-theme-wrap',s.theme||''); setC('s-aot',!!s.always_on_top); setC('s-aa2',!!s.auto_apply); setC('s-gpu',s.gpu_acceleration!==false); setC('s-auto-comp',s.auto_comp!==false); setC('s-ghotkey',!!s.global_scan_hotkey);
+  setV('s-theme',s.theme||''); cselSetValue('s-theme-wrap',s.theme||''); setC('s-aot',!!s.always_on_top); setC('s-aa2',!!s.auto_apply); setC('s-gpu',s.gpu_acceleration!==false); setC('s-auto-comp',s.auto_comp!==false); setC('s-ghotkey',!!s.global_scan_hotkey); setC('s-updates',s.check_updates!==false);
   { // use_playhead defaults to true (matches the backend's default) when the
     // setting was never saved, so "manual mode" defaults to UNCHECKED.
     const manualMode = (s.use_playhead === undefined) ? false : !s.use_playhead;

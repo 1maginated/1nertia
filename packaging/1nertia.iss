@@ -135,6 +135,7 @@ Source: "..\licenses\*.txt";     DestDir: "{userappdata}\1nertia\licenses"; Flag
 
 Source: "..\core\*.py";            DestDir: "{userappdata}\1nertia\core";     Flags: ignoreversion; Tasks: studio or free
 Source: "..\ui\backend.py";        DestDir: "{userappdata}\1nertia\ui";       Flags: ignoreversion; Tasks: studio or free
+Source: "..\ui\updates.py";        DestDir: "{userappdata}\1nertia\ui";       Flags: ignoreversion; Tasks: studio or free
 Source: "..\ui\app.html";          DestDir: "{userappdata}\1nertia\ui";       Flags: ignoreversion; Tasks: studio or free
 Source: "..\ui\dock.html";         DestDir: "{userappdata}\1nertia\ui";       Flags: ignoreversion; Tasks: studio or free
 Source: "..\ui\Monaspace_Neon_Var.woff2"; DestDir: "{userappdata}\1nertia\ui"; Flags: ignoreversion; Tasks: studio or free

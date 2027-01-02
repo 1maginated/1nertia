@@ -8,6 +8,13 @@ import sys, os, json, traceback, logging, faulthandler, glob, time
 # flag, so that it also works from a PyInstaller build. It must not load Qt.
 _IS_HOST = "--fusion-host" in sys.argv
 
+# ── An installed update opens in place of this version (core/updater.py) ──────
+if __name__ == "__main__" and not _IS_HOST and not getattr(sys, "frozen", False):
+    from core import updater as _updater
+    _update = _updater.pick(os.path.dirname(os.path.abspath(__file__)))
+    if _update:
+        _updater.hand_over(_update, __name__)
+
 # ── Session id: shared with the Fusion host via env var ──────────────
 _LOG_DIR = os.path.join(os.path.expanduser("~"), ".1nertia")
 _SESSIONS_DIR = os.path.join(_LOG_DIR, "sessions")
@@ -358,6 +365,9 @@ class MFlowWindow(QMainWindow):
             log.error("Backend init failed: %s", e, exc_info=True)
             raise
         self._channel.registerObject("backend", self._backend)
+        from ui.updates import Updates
+        self._updates = Updates(self, self._backend)
+        self._channel.registerObject("updates", self._updates)
         self._view.page().setWebChannel(self._channel)
 
         # ── Global Ctrl+R → Scan All (opt-in, Windows only) ────────────────────
