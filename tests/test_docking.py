@@ -19,18 +19,21 @@ SHOWN = {"state": "shown", "rect": [700, 90, 371, 500], "hwnd": 7}
 class FakeWindows:
     """Stands in for core/win_windows.py."""
 
-    class ForegroundWatch:
-        def __init__(self, callback): pass
+    class OrderWatch:
+        def __init__(self, callback, pid): pass
         def close(self): pass
 
     def __init__(self, win):
-        self.win, self.top, self.activated = win, False, []
+        self.win, self.top, self.activated, self.popups = win, False, [], False
 
     def placement(self, hwnd): return self.win.geometry()
     def set_placement(self, hwnd, place): self.win.setGeometry(place)
     def place(self, hwnd, rect, frame_changed=False): self.win.setGeometry(*rect)
     def rect_of(self, hwnd): return self.win.geometry().getRect()
     def foreground(self): return 7
+    def pid_of(self, hwnd): return hwnd
+    def popups_over(self, hwnd, main, pid): return self.popups
+    def is_just_above(self, hwnd, other): return True
     def is_topmost(self, hwnd): return self.top
     def set_topmost(self, hwnd, on): self.top = on
     def mouse_down(self): return False
@@ -178,12 +181,24 @@ class DockingTest(unittest.TestCase):
         self.answer(SHOWN)
         self.dock.dock("right")
         self.until(lambda: self.dock.side)
+        self.fake.foreground = lambda: 99                 # another program
+        self.until(lambda: not self.fake.top)
         self.backend.set_always_on_top(True)
+        tb.spin(200)
         self.assertFalse(self.fake.top)
         self.backend.undock()
         self.until(lambda: self.dock._session is None)
         self.assertTrue(self.fake.top)
         self.backend.set_always_on_top(False)
+
+    def test_steps_back_only_for_what_resolve_shows_over_us(self):
+        self.answer(SHOWN)
+        self.dock.dock("right")
+        self.until(lambda: self.dock.side and self.fake.top)
+        self.fake.popups = True
+        self.until(lambda: not self.fake.top)
+        self.fake.popups = False
+        self.until(lambda: self.fake.top)
 
     def test_the_keyboard_goes_back_to_resolve_only_when_we_had_it(self):
         self.answer(SHOWN)

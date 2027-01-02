@@ -26,7 +26,7 @@ log = logging.getLogger("mflow")
 SIDES = ("left", "right")
 SMALLEST = (160, 90)             # smaller panels are as good as closed
 ANSWER_MS = 15000                # for finding Resolve's panel in a big project
-STEP_BACK_MS = 80                # Resolve has come to the front by then
+ORDER_MS = 50                    # how often to look whether we are still in front of Resolve
 
 _WHY = {
     "no-resolve": "Open DaVinci Resolve first, then dock",
@@ -64,8 +64,8 @@ class Docking(QObject):
         self._closing = False
         self.topmost = False             # the user's "Always on top", for when we float
         self._said.connect(self._on_message)
-        self._step_back = QTimer(self, singleShot=True, interval=STEP_BACK_MS)
-        self._step_back.timeout.connect(self._restack)
+        self._order = QTimer(self, interval=ORDER_MS)
+        self._order.timeout.connect(self._keep_order)
         self._check = QTimer(self, singleShot=True, interval=60)
         self._check.timeout.connect(self._check_place)
 
@@ -203,14 +203,16 @@ class Docking(QObject):
             self._w.windowHandle().setFlag(Qt.WindowType.FramelessWindowHint, True)
             self._w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
             self._win.square_edges(self._hwnd, True)
-            self._watch = self._win.ForegroundWatch(self._on_foreground)
+            self._resolve_pid = self._win.pid_of(self._resolve)
+            self._watch = self._win.OrderWatch(self._keep_order, self._resolve_pid)
+            self._order.start()
         self._rect = rect
         self._win.place(self._hwnd, rect, frame_changed=first)
         if not self._w.isVisible():
             self._w.show()
             self._win.place(self._hwnd, rect)
         if first:
-            self._on_foreground(self._win.foreground())
+            self._keep_order()
         self._check.start()
 
     def _check_place(self):
@@ -223,7 +225,6 @@ class Docking(QObject):
             return
         (placement, smallest), self._floating = self._floating, None
         self._unwatch()
-        self._step_back.stop()
         self._check.stop()
         try:
             self._win.square_edges(self._hwnd, False)
@@ -239,31 +240,35 @@ class Docking(QObject):
             QApplication.setQuitOnLastWindowClosed(True)
 
     def _unwatch(self):
+        self._order.stop()
         if self._watch:
             self._watch.close()
             self._watch = None
 
     # ── In front of Resolve, behind everything that covers it ─────────────────
 
-    def _on_foreground(self, hwnd):
-        if not self.holds_window or self._closing:
+    def _keep_order(self):
+        """Resolve comes in front of us without being asked to: late after a click,
+        and along with every tooltip, because Windows raises a window with the ones
+        that belong to it. So while Resolve is used we are above all windows, and
+        step back only for its own menus and dialogs."""
+        if not self.holds_window or self._closing or not self._w.isVisible():
             return
+        win, us, resolve = self._win, self._hwnd, self._resolve
         try:
-            if hwnd == self._hwnd:
-                # Above all while we are typed in, so that the click that brings
-                # Resolve back doesn't show its own panel for a moment
-                self._step_back.stop()
-                self._win.bring_along(self._resolve, self._hwnd)
-            elif hwnd == self._resolve and self._win.is_topmost(self._hwnd):
-                self._step_back.start()
-            else:
-                self._restack()
+            front = win.foreground()
+            if not front:                # between two windows
+                return
+            if front == us:
+                if not win.is_topmost(us):
+                    win.bring_along(resolve, us)
+            elif win.pid_of(front) == self._resolve_pid and not win.popups_over(us, resolve, self._resolve_pid):
+                if not win.is_topmost(us):
+                    win.set_topmost(us, True)
+            elif win.is_topmost(us) or not win.is_just_above(us, resolve):
+                win.put_just_above(us, resolve)
         except Exception as e:
             log.debug("[Dock] Window order: %s", e)
-
-    def _restack(self):
-        if self.holds_window and self._win.foreground() != self._hwnd:
-            self._win.put_just_above(self._hwnd, self._resolve)
 
     def give_focus_back(self):
         """The mouse went from us to Resolve: its shortcuts work again at once,

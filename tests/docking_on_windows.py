@@ -256,11 +256,8 @@ class DockingOnWindows(unittest.TestCase):
 
     def test_order_of_the_windows(self):
         self.dock_to("right")
-        self.resolve("front")
-        win32.activate(self.resolve.hwnd)
-        self.until(lambda: win32.foreground() == self.resolve.hwnd)
-        self.until(lambda: win32.is_just_above(self.hwnd, self.resolve.hwnd))
-        self.assertFalse(win32.is_topmost(self.hwnd))
+        self.resolve_in_front()
+        self.assertEqual(self.covered(200), 0)
         menu = self.resolve("menu right")["menu"]
         spin(300)
         x, y, *_ = win32.rect_of(menu)
@@ -268,6 +265,8 @@ class DockingOnWindows(unittest.TestCase):
                          "Resolve's own menus open in front of 1nertia")
         self.picture("4-resolve-menu-in-front")
         self.resolve("nomenu")
+        spin(300)
+        self.assertEqual(self.covered(200), 0)
         cover = QWidget(); cover.setWindowTitle("Another program")
         cover.setGeometry(0, 0, 1000, 700); cover.show(); cover.activateWindow()
         other = int(cover.winId())
@@ -286,8 +285,7 @@ class DockingOnWindows(unittest.TestCase):
         self.until(lambda: win32.foreground() == other)
         win32.activate(self.resolve.hwnd)
         self.until(lambda: win32.foreground() == self.resolve.hwnd)
-        self.until(lambda: win32.is_just_above(self.hwnd, self.resolve.hwnd))
-        self.assertEqual(win32._GetAncestor(win32._WindowFromPoint(middle), 2), self.hwnd)
+        self.until(lambda: win32._GetAncestor(win32._WindowFromPoint(middle), 2) == self.hwnd)
         cover.close()
 
     def covered(self, ms):

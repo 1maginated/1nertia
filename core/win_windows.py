@@ -56,6 +56,7 @@ _OpenProcess = _declare(_kernel32, "OpenProcess", w.HANDLE, w.DWORD, w.BOOL, w.D
 _CloseHandle = _declare(_kernel32, "CloseHandle", w.BOOL, w.HANDLE)
 _ImageName = _declare(_kernel32, "QueryFullProcessImageNameW", w.BOOL, w.HANDLE, w.DWORD, w.LPWSTR,
                       ctypes.POINTER(w.DWORD))
+_GetAttribute = _declare(_dwmapi, "DwmGetWindowAttribute", w.LONG, w.HWND, w.DWORD, ctypes.c_void_p, w.DWORD)
 _SetAttribute = _declare(_dwmapi, "DwmSetWindowAttribute", w.LONG, w.HWND, w.DWORD, ctypes.c_void_p, w.DWORD)
 
 
@@ -164,8 +165,9 @@ def put_just_above(hwnd, other):
     too, its own menus and dialogs included."""
     above = _GetWindow(other, _GW_HWNDPREV)
     if above == hwnd:
-        return
-    if not above or is_topmost(above):
+        if is_topmost(hwnd):
+            set_topmost(hwnd, False)
+    elif not above or is_topmost(above):
         raise_quietly(hwnd)
     else:
         _SetWindowPos(hwnd, above, 0, 0, 0, 0, _NOSIZE | _NOMOVE | _NOACTIVATE)
@@ -173,6 +175,22 @@ def put_just_above(hwnd, other):
 
 def is_just_above(hwnd, other):
     return _GetWindow(other, _GW_HWNDPREV) == hwnd
+
+
+def popups_over(hwnd, main, pid):
+    """Whether `main`'s program shows a menu, a dialog or the like over our window.
+    Those that are topmost come in front of it by themselves."""
+    x, y, width, height = rect_of(hwnd)
+    for other in visible_windows():
+        if other == main or pid_of(other) != pid or is_topmost(other) or is_minimized(other):
+            continue
+        ox, oy, owidth, oheight = rect_of(other)
+        if ox < x + width and x < ox + owidth and oy < y + height and y < oy + oheight:
+            cloaked = w.DWORD()
+            _GetAttribute(other, 14, ctypes.byref(cloaked), ctypes.sizeof(cloaked))
+            if not cloaked.value:
+                return True
+    return False
 
 
 def placement(hwnd):
@@ -195,14 +213,20 @@ def square_edges(hwnd, on):
         _SetAttribute(hwnd, attribute, ctypes.byref(data), ctypes.sizeof(data))
 
 
-class ForegroundWatch:
-    """Calls `callback(hwnd)` on this thread when another window comes to the front."""
+class OrderWatch:
+    """Calls `callback()` on this thread when another window comes to the front,
+    and when a window of the program `pid` appears or goes away."""
 
-    def __init__(self, callback):
-        self._proc = _EventProc(lambda hook, event, hwnd, *rest: callback(hwnd))
-        self._hook = _SetWinEventHook(3, 3, None, self._proc, 0, 0, 0)    # EVENT_SYSTEM_FOREGROUND
+    def __init__(self, callback, pid):
+        def on_event(hook, event, hwnd, kind, child, thread, when):
+            if hwnd and kind == 0 and (event == 3 or _GetAncestor(hwnd, _GA_ROOT) == hwnd):
+                callback()
+        self._proc = _EventProc(on_event)
+        self._hooks = [_SetWinEventHook(3, 3, None, self._proc, 0, 0, 0),                # EVENT_SYSTEM_FOREGROUND
+                       _SetWinEventHook(0x8002, 0x8003, None, self._proc, pid, 0, 0)]    # EVENT_OBJECT_SHOW, _HIDE
 
     def close(self):
-        hook, self._hook = self._hook, None
-        if hook:
-            _UnhookWinEvent(hook)
+        hooks, self._hooks = self._hooks, []
+        for hook in hooks:
+            if hook:
+                _UnhookWinEvent(hook)

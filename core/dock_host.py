@@ -36,6 +36,7 @@ OPENING_S = 2.0                  # the panel has this long to appear
 LOST_S = 10.0                    # give up when Fusion's page is gone for this long
 IDLE_S, LOOK_S = .03, .2         # cheap checks, and questions to Resolve
 MOVING_S, SETTLE_S = .012, .4    # while a divider or the window is being dragged
+GONE_S = {"page": .05, "panel": .15, "closed": .15}      # shorter than that is a layout pass
 
 
 class Ended(Exception):
@@ -77,15 +78,15 @@ class Panel:
         return True
 
     def where(self):
-        """The panel's place, or None while it can't be seen."""
+        """(place, ""), or (None, what is missing)."""
         if self.page.offscreen:
-            return None
-        if self.slot.offscreen or not self.button.checked:
-            if self.button.checked:
-                return None
-            raise Ended("closed")
+            return None, "page"
+        if not self.button.checked:
+            return None, "closed"
         rect = self.slot.rect
-        return rect if min(rect[2:]) >= 1 else None
+        if self.slot.offscreen or min(rect[2:]) < 1:
+            return None, "panel"
+        return rect, ""
 
 
 def _find_resolve(uia, win):
@@ -138,7 +139,7 @@ def follow(side, send, stop):
 
 def _track(panel, hwnd, win, send, stop):
     from core.win_uia import UiaError
-    last, frame, looked, moving_until, lost = None, None, 0.0, 0.0, None
+    last, frame, looked, moving_until, lost, gone = None, None, 0.0, 0.0, None, None
     while True:
         now = time.monotonic()
         if not win.exists(hwnd):
@@ -151,19 +152,30 @@ def _track(panel, hwnd, win, send, stop):
         if moving or now - looked >= LOOK_S:
             looked = now
             try:
+                rect, missing = None, ""
                 if win.is_minimized(hwnd):
-                    rect = None
+                    pass
                 elif lost is not None:
-                    rect, found = None, panel.find()
+                    found = panel.find()
                     if found == "open" and panel.button.checked and panel.find_slot():
-                        rect, lost = panel.where(), None
+                        (rect, missing), lost = panel.where(), None
                     elif found == "away":
                         lost = now
                     elif now - lost > LOST_S:
                         raise Ended("lost")
                 else:
-                    rect = panel.where()
-                message = {"state": "hidden"} if rect is None else {"state": "shown", "rect": list(rect)}
+                    rect, missing = panel.where()
+                if missing:
+                    gone = gone if gone is not None else now
+                    waiting = now - gone < GONE_S[missing]
+                    if missing == "closed" and not waiting:
+                        raise Ended("closed")
+                else:
+                    gone, waiting = None, False
+                if waiting:                      # ask again right away, and stay put meanwhile
+                    message, moving_until = last, now + SETTLE_S
+                else:
+                    message = {"state": "hidden"} if rect is None else {"state": "shown", "rect": list(rect)}
             except UiaError as e:
                 if e.busy:                       # Resolve is working: stay where we are
                     message = last
