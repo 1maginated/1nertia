@@ -96,7 +96,7 @@ LAUNCHER_FILES = [
 ]
 
 # Files/folders inside install dir to KEEP (user data)
-KEEP = {"settings.json", "profiles.json", "presets", "themes"}
+KEEP = {"settings.json", "profiles.json", "profiles", "presets", "themes"}
 
 def sep(c="-"): print(c * 54)
 

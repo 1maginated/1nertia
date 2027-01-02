@@ -48,6 +48,15 @@ affiliated with either of them. [FORK.md](FORK.md) lists what is different.
 
 [INSTALL.txt](INSTALL.txt) has the manual steps. To remove it, run `python uninstall.py`.
 
+## Updates
+
+When a new version is out, an **Update** button shows up at the top of the window. Press it, and 1nertia downloads the
+version, checks the file and reopens. Your presets, themes and settings stay, and if the new version doesn't open you
+keep the one you had. Version 1.0.0 has no button yet, so from there you install the next one as above.
+
+1nertia asks GitHub for the newest version each time it opens. GitHub sees your IP address and the name "1nertia",
+and nothing about you or your comps is sent. You can turn that off in **Settings > About**, and check by hand there.
+
 Already using MFlow? Both can stay installed. 1nertia copies your MFlow presets, themes and settings the
 first time it starts.
 

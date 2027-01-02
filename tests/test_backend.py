@@ -1,5 +1,6 @@
 """The Backend behind a real page, connected to the fake Resolve."""
 import json, os, sys, tempfile, time, unittest
+from types import SimpleNamespace
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,7 +13,8 @@ sys.argv = ["main.py"]
 import fake_resolve
 from core import fusion_client
 fusion_client._host_command = lambda: [sys.executable, os.path.join(HERE, "fake_resolve.py")]
-import core.resolve_watcher, ui.backend
+import core.resolve_watcher, ui.backend, ui.updates
+ui.updates.updater = SimpleNamespace(**{**vars(ui.updates.updater), "latest": lambda here: None})     # never ask GitHub
 from core.script_server import ResolveHost
 RESOLVE = {"pid": 1, "listed": True}               # don't look for the real one
 for module in (core.resolve_watcher, ui.backend):
