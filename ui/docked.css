@@ -1,0 +1,59 @@
+/* 1nertia in the place of one of Resolve's side panels, see ui/docked.js.
+   Resolve's panels are narrow, and often low as well. Below the size of the
+   normal layout the three columns become the curve and one tabbed panel:
+   .stack puts the panel under the curve, .beside puts it next to it. */
+html.docked #root{border:none;border-radius:0}
+html.docked #btn-compact{display:none}
+#btn-dock.waiting{opacity:.5;pointer-events:none}
+html.docked.linked #titlebar{display:none}
+
+#tab-presets{display:none}
+html.tabbed #tab-presets{display:block}
+html.tabbed #btn-panels,html.tabbed .drag-divider,html.tabbed #params-sidebar{display:none!important}
+
+html.tabbed #main{display:grid}
+html.tabbed #right-panel{display:contents!important}
+html.tabbed #curve-wrap{grid-area:curve;min-width:0;min-height:0}
+html.tabbed #rp-tabs{grid-area:tabs;background:var(--surface)}
+html.tabbed #rp-controls,html.tabbed #rp-nodes,html.tabbed #preset-panel{
+  grid-area:body;width:auto;min-width:0;min-height:0;border:none;background:var(--surface)}
+html.stack #main{grid-template:"curve" var(--curve-h) "tabs" auto "body" minmax(0,1fr) / minmax(0,1fr)}
+html.stack #rp-tabs{border-top:1px solid var(--border)}
+html.beside #main{grid-template:"curve tabs" auto "curve body" minmax(0,1fr) / var(--curve-w) minmax(0,1fr)}
+html.beside #curve-wrap{border-right:1px solid var(--border)}
+
+html.tabbed:not(.on-presets) #preset-panel{display:none!important}
+html.tabbed.on-presets #preset-panel{display:flex!important}
+html.tabbed.on-presets #rp-controls,html.tabbed.on-presets #rp-nodes{display:none!important}
+html.tabbed.on-presets #tab-controls,html.tabbed.on-presets #tab-nodes{color:var(--muted);border-bottom-color:transparent}
+
+/* The bottom bar gives way piece by piece, Apply stays */
+html.tabbed #bottom-bar{padding:0 8px;gap:5px}
+html.tabbed #status-msg{min-width:0}
+html.narrow #kf-range-widget,html.narrow #stagger-widget{display:none!important}
+html.narrow #btn-aall{padding:6px 9px}
+html.low #toolbar{height:28px}
+html.low #bottom-bar{height:34px}
+html.low.inertia #btn-apply{padding:5px 14px}
+html.low #flip-btn{width:20px;height:20px;bottom:3px;right:3px}
+html.stack #flip-btn{bottom:auto;top:6px}
+html.tiny.tabbed.docked #right-panel>*,html.tiny.tabbed.docked #preset-panel{display:none!important}
+html.tiny #main{grid-template:"curve" minmax(0,1fr) / minmax(0,1fr)!important}
+html.tiny #aa-wrap,html.tiny #btn-aall{display:none}
+
+/* What each tab leaves out or rearranges in a small panel */
+html.tabbed #rp-controls #cp-section{order:-1}
+html.tabbed #prev-canvas{width:min(100%,210px)!important;margin:6px auto 0}
+html.tabbed #preset-grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
+html.slim #comp-selector{display:none!important}
+html.short #profile-row{display:none}
+html.short #rp-nodes>div:first-child{flex:none!important;overflow:visible!important}
+html.short #rp-nodes>div:first-child>div:last-child{order:-1;flex-direction:row!important;align-items:center;
+  border-top:none!important;border-bottom:1px solid var(--border);padding:5px 6px!important}
+html.short #scan-sel-count{display:none}
+html.short #btn-scan,html.short #btn-squash-stretch{flex:1;width:auto!important;padding:5px 2px;font-size:10px;white-space:nowrap}
+html.short #scan-tree{overflow:visible!important;min-height:0!important}
+html.short #inp-list{max-height:none!important}
+html.low #search-row{padding-top:4px;padding-bottom:4px}
+html.low #preset-bottom{display:none}
+html.low #preset-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}

@@ -29,6 +29,8 @@ ICON_FILE = os.path.join(PROJECT_ROOT, 'app.ico')
 datas = [
     ('ui/app.html',                    'ui'),
     ('ui/dock.html',                   'ui'),
+    ('ui/docked.css',                  'ui'),
+    ('ui/docked.js',                   'ui'),
     ('ui/Monaspace_Neon_Var.woff2',    'ui'),
     ('presets/*.json',                 'presets'),
     ('themes/*.json',                  'themes'),
@@ -94,7 +96,11 @@ hiddenimports = [
     'core.fusion_client',
     'core.fusion_host',
     'core.fusion_ops',
+    'core.dock_host',
+    'core.win_uia',
+    'core.win_windows',
     'ui.backend',
+    'ui.docking',
 ]
 
 a = Analysis(

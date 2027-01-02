@@ -22,6 +22,8 @@ affiliated with either of them. [FORK.md](FORK.md) lists what is different.
 - **Timing strip:** see where the layer stands on every frame before you apply
 - **Scan All:** finds every animated input in your comp, so you can ease many at once
 - **Auto apply:** updates your keyframes in Resolve as you change the curve
+- **Docks in Resolve:** the button next to the settings puts 1nertia in the place of the Metadata panel on the
+  Fusion page, and it follows that panel as you drag the divider (Windows, experimental)
 - **Themes:** the 1nertia look, eight more to pick from, or make your own
 - **Keeps up with Resolve:** the window stays responsive while Resolve is busy, and it reconnects after
   you restart Resolve

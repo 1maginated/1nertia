@@ -4,6 +4,17 @@ Based on MaaruAx/MFlow `167f6a7`, and changed by 1MAGINATED since November 2026.
 MFlow is Copyright (C) 2026 MaaruAx. Everything here is AGPL-3.0.
 Changes were written with the help of an AI assistant (Claude).
 
+## Unreleased
+
+**Docks in Resolve, on the Fusion page (Windows, experimental).** The new button next to the settings opens Resolve's
+Metadata panel and puts 1nertia exactly over it. Panels > Dock over Media Pool takes the left side instead. 1nertia
+follows the divider and the window, hides with the page, stays behind Resolve's menus and behind other programs, and
+docks again the next time it starts. Small panels get a layout of their own: the curve, and tabs for presets,
+controls and nodes. The button floats the window again where it was, and closes the panel if 1nertia had opened it.
+
+Resolve has no way to add a real panel, so this is 1nertia's own window on top of Resolve's. The method is from
+[Fusion Arcade](https://github.com/yealucky/GamesOnDavinci) by yealucky (MIT).
+
 ## 1nertia 1.0.0 (2026-12-27)
 
 The fork now has its own name, so it can't be mistaken for MFlow, and both can be installed side by side.
@@ -102,5 +113,6 @@ Also fixed:
 ## Tests
 
     python -m unittest discover tests
+    python tests/docking_on_windows.py        (Windows: docking with real windows)
 
 They use a fake Resolve, so none needs to be running.

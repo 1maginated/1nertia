@@ -6,7 +6,9 @@ import sys, os, json, traceback, logging, faulthandler, glob, time
 
 # The Fusion host (core/fusion_host.py) is this same program started with a
 # flag, so that it also works from a PyInstaller build. It must not load Qt.
-_IS_HOST = "--fusion-host" in sys.argv
+# So is the docking host (core/dock_host.py).
+_IS_DOCK_HOST = "--dock-host" in sys.argv
+_IS_HOST = "--fusion-host" in sys.argv or _IS_DOCK_HOST
 
 # ── Session id: shared with the Fusion host via env var ──────────────
 _LOG_DIR = os.path.join(os.path.expanduser("~"), ".1nertia")
@@ -99,6 +101,10 @@ sys.excepthook = _excepthook
 # ── Path setup ────────────────────────────────────────────────────────────────
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+
+if _IS_DOCK_HOST:
+    from core.dock_host import main as _dock_main
+    _dock_main(sys.argv[sys.argv.index("--dock-host") + 1:])
 
 # ── Cross-platform env hints ──────────────────────────────────────────────────
 def _setup_env():
