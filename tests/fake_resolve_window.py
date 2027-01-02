@@ -10,11 +10,21 @@ import sys
 import threading
 import time
 
-from PySide6.QtCore import QObject, QPoint, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton, QSplitter,
-                               QStackedWidget, QVBoxLayout, QWidget)
+                               QStackedWidget, QToolTip, QVBoxLayout, QWidget)
 
-MainWindow = type("UiMainWindowImp", (QMainWindow,), {})
+LATE_RAISES = []                 # ms after it was activated at which Resolve raises itself again
+
+
+def _activation(window, event):
+    if event.type() == QEvent.Type.ActivationChange and window.isActiveWindow():
+        for ms in LATE_RAISES:
+            QTimer.singleShot(ms, window.raise_)
+    QMainWindow.changeEvent(window, event)
+
+
+MainWindow = type("UiMainWindowImp", (QMainWindow,), {"changeEvent": _activation})
 FusionPage = type("UiFusionPanelImp", (QWidget,), {})
 Button = type("UiIconTextButton", (QPushButton,), {})
 Splitter = type("Fusion::MultiSplitter", (QSplitter,), {})
@@ -91,6 +101,26 @@ class Resolve(QObject):
             self.menu.popup(panel.mapToGlobal(QPoint(20, 20)))
         elif what == "nomenu":
             self.menu.close()
+        elif what == "tip":                      # what hovering a button does
+            QToolTip.showText(self.fusion.mapToGlobal(QPoint(40, 60)), "A tooltip", self.fusion)
+        elif what == "notip":
+            QToolTip.hideText()
+        elif what == "floater":                  # a tooltip of Resolve's own making
+            self.other = QLabel("Hint", self.win, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint)
+            self.other.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+            self.other.move(self.fusion.mapToGlobal(QPoint(40, 60)))
+            self.other.show()
+            self.other.raise_()
+        elif what == "nofloater":
+            self.other.close()
+        elif what == "raise":
+            self.win.raise_()
+        elif what == "late":
+            LATE_RAISES[:] = [int(a) for a in args]
+        elif what == "blink":                    # a layout pass that takes the panel away for a moment
+            panel = self.panels[args[0]]
+            panel.hide()
+            QTimer.singleShot(int(args[1]), panel.show)
         elif what == "minimize":
             self.win.showMinimized()
         elif what == "restore":

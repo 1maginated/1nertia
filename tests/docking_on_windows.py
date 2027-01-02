@@ -290,6 +290,61 @@ class DockingOnWindows(unittest.TestCase):
         self.assertEqual(win32._GetAncestor(win32._WindowFromPoint(middle), 2), self.hwnd)
         cover.close()
 
+    def covered(self, ms):
+        """For how much of that time 1nertia can't be seen in its place, in ms."""
+        x, y, w, h = win32.rect_of(self.hwnd)
+        middle, lost = wintypes.POINT(x + w // 2, y + h // 2), 0
+        last, end = time.monotonic(), time.monotonic() + ms / 1000
+        while last < end:
+            spin(3)
+            now = time.monotonic()
+            if win32._GetAncestor(win32._WindowFromPoint(middle), 2) != self.hwnd:
+                lost += (now - last) * 1000
+            last = now
+        return round(lost)
+
+    def resolve_in_front(self):
+        win32.activate(self.resolve.hwnd)
+        self.until(lambda: win32.foreground() == self.resolve.hwnd)
+        spin(300)
+
+    def test_nothing_resolve_does_to_its_window_covers_1nertia(self):
+        self.dock_to("right")
+        self.resolve_in_front()
+        lost = {}
+        for command, after in (("tip", "notip"), ("floater", "nofloater"), ("raise", "state"), ("raise", "state")):
+            self.resolve(command)
+            lost[command] = self.covered(400)
+            self.resolve(after)
+            lost[command + ", after"] = self.covered(200)
+        print("covered for (ms):", lost, file=sys.stderr)
+        self.assertEqual(set(lost.values()), {0}, lost)
+
+    def test_moving_the_mouse_to_resolve_keeps_1nertia_in_view(self):
+        self.dock_to("right")
+        x, y, w, h = win32.rect_of(self.hwnd)
+        lost = {}
+        for late in ("", "20", "150", "400 600"):
+            self.resolve("late " + late)
+            ctypes.windll.user32.SetCursorPos(x + w // 2, y + h // 2)
+            win32.activate(self.hwnd)
+            self.until(lambda: win32.foreground() == self.hwnd)
+            spin(200)
+            ctypes.windll.user32.SetCursorPos(x - 60, y + h // 2)
+            spin(30)
+            self.dock.give_focus_back()
+            lost[late or "at once"] = self.covered(900)
+            self.assertEqual(win32.foreground(), self.resolve.hwnd)
+        print("covered for (ms), by how late Resolve raises itself:", lost, file=sys.stderr)
+        self.assertEqual(set(lost.values()), {0}, lost)
+
+    def test_a_moment_without_the_panel_doesnt_blink(self):
+        self.dock_to("right")
+        self.resolve_in_front()
+        for _ in range(3):
+            self.resolve("blink right 50")
+            self.assertEqual(self.covered(400), 0)
+
     def test_the_mouse_takes_the_shortcuts_back_to_resolve(self):
         self.dock_to("right")
         win32.activate(self.hwnd)
