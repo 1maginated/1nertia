@@ -113,6 +113,7 @@ class Docking(QObject):
     def close(self):
         """1nertia is closing. The host closes Resolve's panel on its own."""
         self._closing = True
+        QApplication.setQuitOnLastWindowClosed(True)           # _show_at switched it off
         self._unwatch()
         self._stop()
 

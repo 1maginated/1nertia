@@ -312,6 +312,38 @@ class DockingOnWindows(unittest.TestCase):
         host.stdout.close()
         self.until_closed("right")
 
+    def run_and_close(self):
+        """A 1nertia of its own, which docks by itself at startup. Close it with its
+        window's close message, as the taskbar does."""
+        home = tempfile.mkdtemp(prefix="1nertia_close_")
+        env = dict(os.environ, USERPROFILE=home, HOME=home, APPDATA=home)
+        code = ("import json, sys; sys.path.insert(0, sys.argv[1]); from core.platform_config import settings_file; "
+                "json.dump({'dock_side': 'right', 'welcome_seen': True}, open(settings_file(), 'w'))")
+        root = os.path.dirname(HERE)
+        subprocess.run([sys.executable, "-c", code, root], env=env, check=True)
+        program = subprocess.Popen([sys.executable, os.path.join(root, "main.py")], env=env,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(lambda: program.poll() is None and program.kill())
+
+        def docked():
+            place = self.resolve.panel("right")
+            return [h for h in win32.visible_windows() if win32.pid_of(h) == program.pid and win32.rect_of(h) == place]
+        self.until(docked, 25)
+        ctypes.windll.user32.PostMessageW(wintypes.HWND(docked()[0]), 0x10, 0, 0)
+        took = self.until(lambda: program.poll() is not None, 10)
+        print(f"ended {took:.1f} s after closing", file=sys.stderr)
+        self.assertEqual(program.returncode, 0)
+
+    def test_closing_while_docked_ends_the_program_and_closes_the_panel(self):
+        self.run_and_close()
+        self.until_closed("right")
+
+    def test_closing_while_docked_leaves_a_panel_that_was_open(self):
+        self.resolve("toggle right")
+        self.run_and_close()
+        spin(600)
+        self.assertTrue(self.resolve("state")["right"]["on"])
+
     def test_report(self):
         path = os.path.join(HOME, "report.txt")
         subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "main.py"), "--dock-host", "report", path],

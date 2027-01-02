@@ -1,6 +1,6 @@
 """Docking without Windows: what 1nertia does with the answers of the host.
 The real windows are in docking_on_windows.py."""
-import json, os, sys, tempfile, unittest
+import json, os, subprocess, sys, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_backend as tb
@@ -40,6 +40,24 @@ class FakeWindows:
     def put_just_above(self, hwnd, other): self.top = False
     def raise_quietly(self, hwnd): self.top = False
     def bring_along(self, other, hwnd): self.top = True
+
+
+CLOSE_DOCKED = """
+import json, sys
+sys.path.insert(0, %r)
+import test_docking as td
+from PySide6.QtCore import QTimer
+app = td.tb.QApplication([])
+win = td.tb.main.MFlowWindow(); win.show()
+dock = win._backend._docking
+dock._win = td.FakeWindows(win)
+dock._command = lambda side: [sys.executable, "-c", td.HOST, json.dumps([td.SHOWN])]
+dock.changed.connect(lambda side, text: side == "right" and QTimer.singleShot(100, win.close))
+dock.dock("right")
+app.exec()
+print("left the event loop", flush=True)
+td.os._exit(0)
+""" % os.path.dirname(os.path.abspath(__file__))
 
 
 class DockingTest(unittest.TestCase):
@@ -147,6 +165,14 @@ class DockingTest(unittest.TestCase):
         tb.spin(300)
         self.backend.undock()
         self.until(lambda: self.win.isVisible() and self.win.geometry() == self.before)
+
+    def test_closing_while_docked_ends_the_program(self):
+        try:
+            done = subprocess.run([sys.executable, "-c", CLOSE_DOCKED], capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=25)
+        except subprocess.TimeoutExpired:
+            self.fail("1nertia kept running without a window")
+        self.assertIn("left the event loop", done.stdout, done.stderr[-2000:])
 
     def test_always_on_top_waits_until_we_float(self):
         self.answer(SHOWN)
