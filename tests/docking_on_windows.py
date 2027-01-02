@@ -29,6 +29,9 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication, QWidget
 
 
+PANEL_COLOR = (0x2f, 0x6f, 0x4f)
+
+
 def spin(ms):
     loop = QEventLoop(); QTimer.singleShot(ms, loop.quit); loop.exec()
 
@@ -121,6 +124,23 @@ class DockingOnWindows(unittest.TestCase):
         self.until(lambda: self.docked_at(side))
         return took
 
+    def until_closed(self, side):
+        """Pressing a button takes Resolve a moment."""
+        self.until(lambda: not self.resolve("state")[side]["on"], 2)
+
+    def colors(self, rect):
+        """What is on the screen there, as {(r, g, b): share}."""
+        spin(700)
+        screen = QGuiApplication.primaryScreen()
+        ratio = screen.devicePixelRatio()
+        image = screen.grabWindow(0, *[round(v / ratio) for v in rect]).toImage()
+        found = {}
+        for x in range(0, image.width(), 3):
+            for y in range(0, image.height(), 3):
+                c = image.pixelColor(x, y).getRgb()[:3]
+                found[c] = found.get(c, 0) + 1
+        return {c: n / sum(found.values()) for c, n in found.items()}
+
     def test_covers_the_panel_exactly_and_floats_again(self):
         took = self.dock_to("right")
         print(f"docked in {took:.2f} s", file=sys.stderr)
@@ -132,11 +152,14 @@ class DockingOnWindows(unittest.TestCase):
         self.assertEqual((round(self.win._view.width() * ratio), round(self.win._view.height() * ratio)), rect[2:])
         self.assertEqual(self.js("document.documentElement.classList.contains('docked')"), True)
         self.picture("1-docked-metadata")
+        seen = self.colors(rect)
+        self.assertNotIn(PANEL_COLOR, seen, "nothing of Resolve's panel shows")
+        self.assertGreater(seen.get((10, 10, 11), 0) + seen.get((16, 16, 17), 0), .4, "1nertia is drawn there")
         self.js("backend.undock();0")
         self.until(lambda: self.dock._session is None)
         self.until(lambda: win32.rect_of(self.hwnd) == self.before)
         self.assertEqual(int(self.win.winId()), self.hwnd, "still the same window")
-        self.assertFalse(self.resolve("state")["right"]["on"], "the panel we opened is closed again")
+        self.until_closed("right")
         self.assertNotEqual(client_rect(self.hwnd), self.before, "the frame is back")
         self.assertEqual(self.said, [("pending", ""), ("right", ""), ("", "")])
         self.picture("2-floating-again")
@@ -172,7 +195,7 @@ class DockingOnWindows(unittest.TestCase):
     def test_switches_sides(self):
         self.dock_to("right")
         self.dock_to("left")
-        self.assertFalse(self.resolve("state")["right"]["on"])
+        self.until_closed("right")
 
     def test_closing_the_panel_in_resolve_floats(self):
         self.dock_to("right")
@@ -256,6 +279,12 @@ class DockingOnWindows(unittest.TestCase):
         self.until(lambda: win32.is_topmost(self.hwnd))
         viewer = wintypes.POINT(client_rect(self.resolve.hwnd)[0] + 200, y + h // 2)
         self.until(lambda: win32._GetAncestor(win32._WindowFromPoint(viewer), 2) == self.resolve.hwnd)
+        win32.activate(other)
+        self.until(lambda: win32.foreground() == other)
+        win32.activate(self.resolve.hwnd)
+        self.until(lambda: win32.foreground() == self.resolve.hwnd)
+        self.until(lambda: win32.is_just_above(self.hwnd, self.resolve.hwnd))
+        self.assertEqual(win32._GetAncestor(win32._WindowFromPoint(middle), 2), self.hwnd)
         cover.close()
 
     def test_the_mouse_takes_the_shortcuts_back_to_resolve(self):
@@ -278,13 +307,14 @@ class DockingOnWindows(unittest.TestCase):
         host.stdin.close()
         self.assertEqual(host.wait(5), 0)
         host.stdout.close()
-        self.assertFalse(self.resolve("state")["right"]["on"])
+        self.until_closed("right")
 
     def test_report(self):
         path = os.path.join(HOME, "report.txt")
         subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "main.py"), "--dock-host", "report", path],
                        stdin=subprocess.DEVNULL, timeout=30)
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
         self.assertIn("btnFusionToggleMetadata", text)
 
 

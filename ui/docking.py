@@ -138,6 +138,7 @@ class Docking(QObject):
             for line in session.proc.stdout:
                 self._said.emit(session, json.loads(line))
             session.proc.wait()
+            session.proc.stdout.close()
         except (OSError, ValueError, RuntimeError):
             pass
         try:
@@ -229,9 +230,9 @@ class Docking(QObject):
             self._w.setMinimumSize(smallest)
             self._w.show()
             self._win.set_placement(self._hwnd, placement)
-            self._win.set_topmost(self._hwnd, self.topmost)
-            if not self.topmost:
-                self._win.raise_quietly(self._hwnd)
+            self._win.raise_quietly(self._hwnd)
+            if self.topmost:
+                self._win.set_topmost(self._hwnd, True)
         finally:
             self._w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, False)
             QApplication.setQuitOnLastWindowClosed(True)
@@ -251,8 +252,7 @@ class Docking(QObject):
                 # Above all while we are typed in, so that the click that brings
                 # Resolve back doesn't show its own panel for a moment
                 self._step_back.stop()
-                self._win.set_topmost(self._hwnd, True)
-                self._win.raise_quietly(self._resolve)
+                self._win.bring_along(self._resolve, self._hwnd)
             elif hwnd == self._resolve and self._win.is_topmost(self._hwnd):
                 self._step_back.start()
             else:

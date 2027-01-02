@@ -6,7 +6,7 @@ handles to 32 bits.
 import ctypes
 from ctypes import wintypes as w
 
-HWND_TOP, HWND_TOPMOST, HWND_NOTOPMOST = 0, -1, -2
+HWND_TOPMOST, HWND_NOTOPMOST = -1, -2
 _NOSIZE, _NOMOVE, _NOACTIVATE, _FRAMECHANGED, _ASYNC = 0x1, 0x2, 0x10, 0x20, 0x4000
 _GWL_EXSTYLE, _WS_EX_TOPMOST = -20, 0x8
 _GW_HWNDPREV, _GA_ROOT = 3, 2
@@ -145,8 +145,18 @@ def set_topmost(hwnd, on):
 
 
 def raise_quietly(hwnd):
-    """To the front of the ordinary windows, without the keyboard focus."""
-    _SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, _NOSIZE | _NOMOVE | _NOACTIVATE | _ASYNC)
+    """Our window to the front of the ordinary ones, without the keyboard focus.
+    Windows ignores a plain HWND_TOP from a program that isn't in front."""
+    set_topmost(hwnd, True)
+    set_topmost(hwnd, False)
+
+
+def bring_along(other, hwnd):
+    """`hwnd` is ours and in front. Bring `other` right behind it, and leave ours topmost."""
+    if not is_just_above(hwnd, other):
+        set_topmost(hwnd, False)
+        _SetWindowPos(other, hwnd, 0, 0, 0, 0, _NOSIZE | _NOMOVE | _NOACTIVATE | _ASYNC)
+    set_topmost(hwnd, True)
 
 
 def put_just_above(hwnd, other):
@@ -156,10 +166,9 @@ def put_just_above(hwnd, other):
     if above == hwnd:
         return
     if not above or is_topmost(above):
-        if is_topmost(hwnd):
-            set_topmost(hwnd, False)
-        above = HWND_TOP
-    _SetWindowPos(hwnd, above, 0, 0, 0, 0, _NOSIZE | _NOMOVE | _NOACTIVATE)
+        raise_quietly(hwnd)
+    else:
+        _SetWindowPos(hwnd, above, 0, 0, 0, 0, _NOSIZE | _NOMOVE | _NOACTIVATE)
 
 
 def is_just_above(hwnd, other):

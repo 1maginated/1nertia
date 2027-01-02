@@ -38,7 +38,8 @@ class FakeWindows:
     def activate(self, hwnd): self.activated.append(hwnd)
     def square_edges(self, hwnd, on): pass
     def put_just_above(self, hwnd, other): self.top = False
-    def raise_quietly(self, hwnd): pass
+    def raise_quietly(self, hwnd): self.top = False
+    def bring_along(self, other, hwnd): self.top = True
 
 
 class DockingTest(unittest.TestCase):
