@@ -57,3 +57,5 @@ html.short #inp-list{max-height:none!important}
 html.low #search-row{padding-top:4px;padding-bottom:4px}
 html.low #preset-bottom{display:none}
 html.low #preset-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+html.narrow #wlc-grid{grid-template-columns:minmax(0,1fr)}
+html.tiny #toolbar{padding:0 5px;gap:2px}
