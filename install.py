@@ -254,10 +254,11 @@ def pip_install(python_exe, pkg, extra_args=None):
     return False
 
 # -- File operations -----------------------------------------------------------
-def copy_tree(src, dst):
+def copy_tree(src, dst, merge=()):
     """Copy src directory into dst, skipping __pycache__, .pyc, and PyInstaller
     / Inno Setup build artifacts that might exist alongside the source on a
-    dev machine but should never be shipped into the user's install dir."""
+    dev machine but should never be shipped into the user's install dir.
+    Folders in `merge` hold user files too: only add what isn't there."""
     errors = []
     SKIP_DIRS = ("__pycache__", ".git", ".venv", "venv", "node_modules",
                  "dist", "build", "installer")
@@ -267,7 +268,11 @@ def copy_tree(src, dst):
         s = os.path.join(src, item)
         d = os.path.join(dst, item)
         try:
-            if os.path.isdir(s):
+            if item in merge and os.path.isdir(d):
+                for name in os.listdir(s):
+                    if not os.path.exists(os.path.join(d, name)):
+                        shutil.copy2(os.path.join(s, name), os.path.join(d, name))
+            elif os.path.isdir(s):
                 if os.path.exists(d): shutil.rmtree(d)
                 shutil.copytree(s, d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
             else:
@@ -507,7 +512,7 @@ def main():
         install_dir = INSTALL_DIR
 
     # These are normally preserved across upgrades (user configs/presets/themes)
-    KEEP_PATTERNS = {"settings.json", "profiles.json", "presets", "themes", "1nertia_path.txt", "1nertia_python.txt"}
+    KEEP_PATTERNS = {"settings.json", "profiles.json", "profiles", "presets", "themes", "1nertia_path.txt", "1nertia_python.txt"}
 
     # -- Ask about a clean install if there's existing user data ------------
     clean_install = False
@@ -569,7 +574,13 @@ def main():
     if _here_real == _inst_real:
         log("Source == install dir — skipping file copy (already in place)")
     else:
-        errs = copy_tree(HERE, install_dir)
+        # On macOS the app and the user's data share one folder
+        try:
+            from core.platform_config import app_data_dir
+            shared = os.path.realpath(app_data_dir()) == _inst_real
+        except Exception:
+            shared = False
+        errs = copy_tree(HERE, install_dir, merge=("themes",) if shared and not clean_install else ())
         if errs:
             for e in errs: log(e, "WARN")
         else:

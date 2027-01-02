@@ -21,6 +21,7 @@ LINKS = {
     "issues": BRAND["issues_url"],
     "store": BRAND["store_url"],
     "original": BRAND["original_url"],
+    "download": BRAND["source_url"] + "/releases/latest",
 }
 
 

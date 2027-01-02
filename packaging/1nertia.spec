@@ -88,6 +88,8 @@ excludes = [
 # constructed dynamically somewhere down the line.
 hiddenimports = [
     'core.branding',
+    'core.updater',
+    'ui.updates',
     'core.platform_config',
     'core.preset_manager',
     'core.curve_engine',
