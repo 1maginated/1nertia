@@ -26,6 +26,7 @@ from core.fusion_client   import FusionClient, FusionWorker, HostGone, run_op
 from core.resolve_watcher import ResolveWatcher, comp_address
 from core.script_server   import ScriptServerError, find_resolve
 from core.keyframe_remap  import remap_spline_keys
+from ui.docking           import Docking
 from core.curve_engine    import (apply_bezier, apply_baked, apply_steps_kf,
                                    apply_overframe, bake_oscillator,
                                    bake_elastic_penner, bake_elastic_out,
@@ -168,6 +169,7 @@ class Backend(QObject):
     curve_state_changed = Signal(str)        # full curve state JSON — dock windows sync from this
     curve_resynced      = Signal(str)        # JSON {tool, inp_id, h1, h2} — OKF handle resync result
     flip_requested      = Signal()           # dock asks main window to run flipAll()
+    docking_changed     = Signal(str, str)   # place in Resolve ("right", "left", "pending", ""), message
 
     def __init__(self, window, comp=None, fusion_app=None, resolve=None, parent=None):
         super().__init__(parent)
@@ -208,6 +210,8 @@ class Backend(QObject):
         self._auto_reconnect_timer = None  # background retry timer — None when not running
         self._profiles = load_profiles()
         self._settings = _rj(settings_file())
+        self._docking  = Docking(window)
+        self._docking.changed.connect(self._on_docking_changed)
         self._mode     = "easing"
         self._phys_zeta    = 0.3
         self._phys_omega_n = 8.0
@@ -331,6 +335,7 @@ class Backend(QObject):
     def shutdown(self):
         """Stop following Resolve. An Apply that is still running gets a moment
         to finish; after that the host cleans up by itself once we exit."""
+        self._docking.close()
         if self._watcher:
             self._watcher.stop()
         self._waiting_timer.stop()
@@ -374,6 +379,42 @@ class Backend(QObject):
         # the full explanation.
         if self._watcher is not None:
             self.scan_comp()
+
+    # ── Docked in Resolve (ui/docking.py) ─────────────────────────────────────
+
+    @Slot(result=bool)
+    def can_dock(self):
+        return self._docking.available
+
+    @Slot(str)
+    def dock_in_resolve(self, side: str):
+        self._docking.dock(side)
+
+    @Slot()
+    def dock_again(self):
+        """At startup: back to where we were docked last time."""
+        if self._settings.get("dock_side"):
+            self._docking.dock(self._settings["dock_side"], quiet=True)
+
+    @Slot()
+    def undock(self):
+        self._keep_dock_side("")
+        self._docking.undock()
+
+    @Slot()
+    def mouse_left(self):
+        self._docking.give_focus_back()
+
+    def _on_docking_changed(self, side, message):
+        if side in ("left", "right"):
+            self._keep_dock_side(side)
+        self.docking_changed.emit(side, message)
+
+    def _keep_dock_side(self, side):
+        if self._settings.get("dock_side", "") != side:
+            self._settings["dock_side"] = side
+            _wj(settings_file(), self._settings)
+
     @Slot(float)
     def set_zoom_factor(self, factor: float):
         """Scale the entire WebEngine view using Qt's native zoom.
@@ -682,7 +723,8 @@ class Backend(QObject):
 
     @Slot(int, int)
     def resize_window(self, w: int, h: int):
-        self._win.resize(w, h)
+        if not self._docking.holds_window:
+            self._win.resize(w, h)
 
     @Slot(str)
     def start_system_resize(self, edge: str):
@@ -804,7 +846,9 @@ class Backend(QObject):
         if already_on_top == enabled:
             log.debug("[AOT-PY] set_always_on_top(%s) — already in that state, no-op", enabled)
             return
-        self._is_topmost = enabled
+        self._is_topmost = self._docking.topmost = enabled
+        if self._docking.holds_window:       # takes effect on undock
+            return
 
         if hasattr(self._win, "_log_taskbar_style"):
             self._win._log_taskbar_style(f"before set_always_on_top({enabled})")
@@ -2727,6 +2771,8 @@ class Backend(QObject):
         self._bake_density = max(1, int(settings.get("bake_density", 1)))
         self._use_playhead = bool(settings.get("use_playhead", True))
         self._precise_playhead = bool(settings.get("precise_playhead", False))
+        if self._settings.get("dock_side"):      # the page doesn't know this one
+            settings.setdefault("dock_side", self._settings["dock_side"])
         self._settings = settings
         _wj(settings_file(), settings)
 

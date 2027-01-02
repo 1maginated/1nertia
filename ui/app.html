@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<link rel="stylesheet" href="docked.css">
 <title>1nertia</title>
 <style>
 @font-face{font-family:'Monaspace';src:url('Monaspace_Neon_Var.woff2') format('woff2');font-weight:100 900;font-style:normal}
@@ -2383,6 +2384,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!_DOCK_MODE) {
         // ── Main window full init ──────────────────────────────────────────
         backend.js_ready();
+        initDocked();
         // js_ready() also pushes presets/profiles/settings Python-side via
         // Signal.emit() (presets_updated, profiles_updated, settings_signal),
         // but Signal push to this page's Signal.connect() listeners has been
@@ -5866,6 +5868,7 @@ document.addEventListener('click', e => {
   }
 }, true);
 </script>
+<script src="docked.js"></script>
 
 <!-- HSV Color Picker (must be after </script> but before 
 <!-- ── Welcome / Help overlay ─────────────────────────────────────────────── -->
