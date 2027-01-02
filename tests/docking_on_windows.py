@@ -74,6 +74,9 @@ class DockingOnWindows(unittest.TestCase):
         cls.win = main.MFlowWindow()
         cls.win.show()
         cls.dock = cls.win._backend._docking
+        # As in Resolve, whose menu starts 1nertia with pythonw.exe
+        cls.dock._command = lambda side: [sys.executable.replace("python.exe", "pythonw.exe"),
+                                          os.path.join(os.path.dirname(HERE), "main.py"), "--dock-host", side]
         cls.hwnd = int(cls.win.winId())
         cls.said = []
         cls.dock.changed.connect(lambda side, text: cls.said.append((side, text)))

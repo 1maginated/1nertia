@@ -20,7 +20,6 @@ closes the panel if it was the one that opened it.
 """
 import json
 import os
-import sys
 import threading
 import time
 
@@ -207,17 +206,18 @@ def report(path):
 
 
 def main(args):
-    out = sys.stdout
+    # Not sys.stdin and sys.stdout: pythonw.exe, which Resolve starts us with, may not have them
+    pipe_in, out = os.fdopen(os.dup(0), "rb"), os.fdopen(os.dup(1), "wb")
 
     def send(message):
-        out.write(json.dumps(message) + "\n")
+        out.write(json.dumps(message).encode() + b"\n")
         out.flush()
 
     stop = threading.Event()
 
     def wait_for_end():
         try:
-            sys.stdin.buffer.read()
+            pipe_in.read()
         except Exception:
             pass
         stop.set()
@@ -232,7 +232,7 @@ def main(args):
         why = ""
     except Ended as e:
         why = str(e)
-    except (OSError, ValueError) as e:           # the pipe is gone, or UI Automation failed
+    except Exception as e:                       # the pipe is gone, or UI Automation failed
         why, code = f"error: {e}", 1
     try:
         send({"state": "ended", "why": why})
